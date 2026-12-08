@@ -1,5 +1,5 @@
 // Build the answer. mode "chips": toggle the right points (long / list items). mode "words": tap words in order.
-import { el, markEl } from "./_util.js?v=2.0.2";
+import { el, markEl } from "./_util.js?v=2.0.3";
 export function render(ctx) { return ctx.ex.data.mode === "chips" ? chips(ctx) : words(ctx); }
 function chips({ root, ex, setReady }) {
   const d = ex.data; const picked = new Set();

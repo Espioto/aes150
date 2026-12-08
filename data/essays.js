@@ -82,14 +82,14 @@ export default [
     prompt: "Among the Asian Pacific groups, the Chinese were the first to establish a fairly large settlement in the United States. Answer the following questions about the Chinese experience:\n(a) From which region of China did the earliest Chinese originate from? Be specific.\n(b) Explain 2 reasons why the Chinese left China in the late 19th century.\n(c) Explain 2 reasons why the Chinese were attracted to the United States.\n(d) Identify 2 of Sucheng Chan's 7 hostilities and, using the Chinese American experience, provide a specific example of each.\n(e) Identify/explain 2 specific examples of Chinese resistance to 19th century-early 20th century hostilities/oppression.\nOther past parts: 2 reasons there were so few Chinese women (1848-1948); 2 mutual aid associations; 2 reasons (aside from prejudice) the 1882 Exclusion Act passed; how the Chinese kept coming after 1906 (hint: Angel Island).",
     parts: [
       { label: "a", itemId: "d13-014" }, { label: "b", itemId: "d13-017" }, { label: "c", itemId: "d13-018" }, { label: "d", itemId: "d13-033" },
-      { label: "e", itemId: "d13-078" }, { label: "women", itemId: "d13-028" }, { label: "aid", itemId: "d13-077" }, { label: "aid", itemId: "d13-022" },
+      { label: "e", itemId: "d13-078" }, { label: "women", itemId: "d13-028" }, { label: "women", itemId: "d13-242" }, { label: "aid", itemId: "d13-077" }, { label: "aid", itemId: "d13-022" },
       { label: "1882", itemId: "d13-070" }, { label: "1906", itemId: "d13-073" }, { label: "1906", itemId: "d13-076" }, { label: "", itemId: "d13-007" },
     ],
     outline: [
       { t: "(a) Region: Guangdong (Canton) — the rural district of Toisan", k: ["Guangdong", "Toisan"] },
       { t: "(b) Pushes: Opium War and other wars; drought; famine; political turmoil (Qing)", k: ["Opium War", "drought", "famine", "political turmoil"] },
       { t: "(c) Pulls: gold in California (1849); sugar plantations in Hawaii; cheap labor / alternative to slavery", k: ["gold", "sugar plantations", "cheap labor"] },
-      { t: "Few women: shanghaied, tricked or sold; the Page Law; hostility", k: ["shanghaied", "Page Law", "hostility"] },
+      { t: "Few women: the Page Law; wives kept in China as “insurance”; hostility. Many who came were shanghaied, tricked or sold into prostitution", k: ["Page Law", "insurance", "hostility", "shanghaied"] },
       { t: "Mutual aid: family, village and speech associations; Chinese Six Companies (CCBA); rotating credit (huiguan)", k: ["village", "Chinese Six Companies", "rotating credit"] },
       { t: "Why the 1882 Act passed: Transcontinental Railroad integrated markets; machines → job scarcity; monopolies; Labor Movement needed a scapegoat", k: ["Transcontinental Railroad", "machines", "monopolies", "scapegoat"] },
       { t: "After 1906: San Francisco Earthquake → lost records → paper sons → Angel Island", k: ["San Francisco Earthquake", "paper sons", "Angel Island"] },
@@ -99,7 +99,7 @@ export default [
     model: `<p><b>(a)</b> Most early Chinese came from <b>Guangdong (Canton)</b> province, especially the rural district of <b>Toisan</b>; they were laborers and peasant farmers.</p>
 <p><b>(b) Pushes.</b> The <b>First Opium War</b> and the wars that followed weakened China; there was drought and famine; and there was political turmoil with the Manchurians (Qing) in power.</p>
 <p><b>(c) Pulls.</b> Gold in California (1849), sugar plantations in Hawaii, and the demand for cheap labor as an alternative to slavery.</p>
-<p><b>Few women.</b> Women were shanghaied, tricked or sold; the <b>Page Law</b> kept them out (the slide dates it 1852; the real Page Act is from 1875 ${NS}); and hostility discouraged families.</p>
+<p><b>Few women.</b> The <b>Page Law</b> kept women out (the slide dates it 1852; the real Page Act is from 1875 ${NS}); many men left their wives in China as “insurance” that they would send money and come home ${NS}; and hostility discouraged families. Many of the few women who did come were <b>shanghaied</b> (kidnapped), tricked or sold into prostitution.</p>
 <p><b>Mutual aid.</b> The Chinese formed family, village and speech (dialect) associations; the <b>Chinese Six Companies</b> (CCBA) acted as self-government; and the rotating credit system (<b>Huiguan</b>) pooled money so members could start their own businesses.</p>
 <p><b>Why the 1882 Act passed (aside from prejudice).</b> The Transcontinental Railroad (1869) integrated markets, so the Northeast could partner with the West Coast; machines replaced labor, so jobs became scarce in CA, OR and WA; new financial institutions created monopolies and two labor classes; and the Labor Movement needed a scapegoat — unions of different ethnic groups united against the Chinese (Mike Kazin).</p>
 <p><b>After 1906.</b> The <b>San Francisco Earthquake</b> destroyed the records, so all Chinese could claim to be citizens and bring over “paper sons”; the U.S. answered with the <b>Angel Island</b> detention center.</p>

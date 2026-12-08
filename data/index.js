@@ -1,11 +1,11 @@
 // Owned by the orchestrator (PLAN §6.2). Merges deck files with generated/freq.js.
-import { DECKS, TOPICS, TIERS } from "./meta.js?v=2.0.2";
-import FREQ from "./generated/freq.js?v=2.0.2";
-import d7 from "./items/d7.js?v=2.0.2"; import d8 from "./items/d8.js?v=2.0.2"; import d9 from "./items/d9.js?v=2.0.2"; import d10 from "./items/d10.js?v=2.0.2";
-import d11 from "./items/d11.js?v=2.0.2"; import d12 from "./items/d12.js?v=2.0.2"; import d13 from "./items/d13.js?v=2.0.2"; import d14 from "./items/d14.js?v=2.0.2";
-import SAMPLE from "./items/_sample.js?v=2.0.2";
-import PARKED from "./items/parked.js?v=2.0.2";
-import { FLAGS } from "../js/config.js?v=2.0.2";
+import { DECKS, TOPICS, TIERS } from "./meta.js?v=2.0.3";
+import FREQ from "./generated/freq.js?v=2.0.3";
+import d7 from "./items/d7.js?v=2.0.3"; import d8 from "./items/d8.js?v=2.0.3"; import d9 from "./items/d9.js?v=2.0.3"; import d10 from "./items/d10.js?v=2.0.3";
+import d11 from "./items/d11.js?v=2.0.3"; import d12 from "./items/d12.js?v=2.0.3"; import d13 from "./items/d13.js?v=2.0.3"; import d14 from "./items/d14.js?v=2.0.3";
+import SAMPLE from "./items/_sample.js?v=2.0.3";
+import PARKED from "./items/parked.js?v=2.0.3";
+import { FLAGS } from "../js/config.js?v=2.0.3";
 
 const real = [...d7, ...d8, ...d9, ...d10, ...d11, ...d12, ...d13, ...d14, ...(FLAGS.parked ? PARKED : [])];
 export const PARKED_COUNT = PARKED.length;   // "Not lectured yet" pack: deck "P", off until the professor covers it

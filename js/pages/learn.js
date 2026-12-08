@@ -1,14 +1,14 @@
 // Learn page (PLAN §4.4): setup → round → results. Routes: #/learn (setup), #/learn/run (start with saved settings),
 // #/learn?ids=a,b (practice these), ?focus=mistakes|likely|new|flagged|smart, ?deck=D8 (prefill setup).
-import * as store from "../store.js?v=2.0.2";
-import { ITEMS, BY_ID, DECKS, askedLabel } from "../../data/index.js?v=2.0.2";
-import { buildRound, retryFor, poolFor, FOCI, MIXES, isScorable } from "../engine/select.js?v=2.0.2";
-import { makeRng } from "../engine/rng.js?v=2.0.2";
-import * as J from "../engine/judge.js?v=2.0.2";
-import * as X from "../engine/exgen.js?v=2.0.2";
-import { mount } from "../ui/exercises/index.js?v=2.0.2";
-import { showResult } from "../ui/feedback-panel.js?v=2.0.2";
-import { el, esc, svg } from "../ui/exercises/_util.js?v=2.0.2";
+import * as store from "../store.js?v=2.0.3";
+import { ITEMS, BY_ID, DECKS, askedLabel } from "../../data/index.js?v=2.0.3";
+import { buildRound, retryFor, poolFor, FOCI, MIXES, isScorable } from "../engine/select.js?v=2.0.3";
+import { makeRng } from "../engine/rng.js?v=2.0.3";
+import * as J from "../engine/judge.js?v=2.0.3";
+import * as X from "../engine/exgen.js?v=2.0.3";
+import { mount } from "../ui/exercises/index.js?v=2.0.3";
+import { showResult } from "../ui/feedback-panel.js?v=2.0.3";
+import { el, esc, svg } from "../ui/exercises/_util.js?v=2.0.3";
 
 export const title = "Learn";
 J.setCorpus(ITEMS);
@@ -19,7 +19,7 @@ const S = () => (store.settings && store.settings.get ? store.settings.get() : {
 const setS = o => { try { store.settings.set(o); } catch {} };
 
 let comp = null;   // F1 components (optional; used for flag popovers)
-import("../ui/components.js?v=2.0.2").then(m => comp = m).catch(() => {});
+import("../ui/components.js?v=2.0.3").then(m => comp = m).catch(() => {});
 
 export function render(root, ctx = {}) {
   root.classList.add("narrow", "learn-page");

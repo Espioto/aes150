@@ -10,11 +10,11 @@
 //   recordResults(map, opts)  store.record(id, { ok, grade, type, source:"game" }) once per item
 //   finishXp(game, newBest)   +15 XP for a finished game (+10 for a new best); marks today as a study day
 //   showResults(root, opts)   results card: score, best, XP, misses with answers, Play again / Practice these in Learn
-import { ITEMS, DECKS } from "../../data/index.js?v=2.0.2";
-import { isScorable } from "../engine/scorable.js?v=2.0.2";
-import { VERSION } from "../config.js?v=2.0.2";
-import * as store from "../store.js?v=2.0.2";
-import { esc, icon, announce, h, fmtClock, plural } from "../ui/components.js?v=2.0.2";
+import { ITEMS, DECKS } from "../../data/index.js?v=2.0.3";
+import { isScorable } from "../engine/scorable.js?v=2.0.3";
+import { VERSION } from "../config.js?v=2.0.3";
+import * as store from "../store.js?v=2.0.3";
+import { esc, icon, announce, h, fmtClock, plural } from "../ui/components.js?v=2.0.3";
 
 export const title = "Play";
 
