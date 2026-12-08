@@ -1,11 +1,11 @@
 // js/ui/inbox-banner.js — game-invite banner: "X invited you to Quiz Race — Join". Owner: M1.  PLAN §4.6, §5.4.
-// Standalone: `import("./ui/inbox-banner.js?v=2.0.0-dev.1").then(m => m.start())` from main.js / shell (see NOTES-M1 REQUESTS).
+// Standalone: `import("./ui/inbox-banner.js?v=2.0.0-dev.2").then(m => m.start())` from main.js / shell (see NOTES-M1 REQUESTS).
 // Pages owned by M1 (room, friends, profile) also call start(); it is idempotent.
 //   start() → stop()     uses social.inbox.start(cb) (one shared 30 s poll, only while the tab is visible and signed in)
 // Shows one invite at a time (newest first), fixed above the content; "Join" goes to #/room/<CODE>; "Not now" hides that
 // invite for good on this device. Invites for the room you're already in are not shown. Never blocks a page; any network
 // or import failure is silent.
-import { FLAGS, SUPABASE_URL } from "../config.js?v=2.0.0-dev.1";
+import { FLAGS, SUPABASE_URL } from "../config.js?v=2.0.0-dev.2";
 
 const SEEN_KEY = "aes150.m2.invites.seen";
 const MODE_NAME = { race: "Quiz Race", raid: "Boss Raid" };
@@ -65,7 +65,7 @@ export function start() {
   window.addEventListener("hashchange", onHash);
   (async () => {
     try {
-      const [social, supa] = await Promise.all([import("../net/social.js?v=2.0.0-dev.1"), import("../net/supa.js?v=2.0.0-dev.1")]);
+      const [social, supa] = await Promise.all([import("../net/social.js?v=2.0.0-dev.2"), import("../net/supa.js?v=2.0.0-dev.2")]);
       if (dead) return;
       if (!(await supa.enabled("multiplayer"))) return;
       if (dead) return;

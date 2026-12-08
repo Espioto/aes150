@@ -1,5 +1,5 @@
 // Order: rows with up/down buttons; Alt+↑/↓ moves the focused row; ↑/↓ moves focus. Years shown after Check.
-import { el, svg, markEl } from "./_util.js?v=2.0.0-dev.1";
+import { el, svg, markEl } from "./_util.js?v=2.0.0-dev.2";
 export function render({ root, ex, setReady }) {
   const d = ex.data;
   let rows = d.rows.slice();

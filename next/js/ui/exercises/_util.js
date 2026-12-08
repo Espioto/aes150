@@ -14,7 +14,7 @@ export function el(tag, attrs = {}, ...kids) {
   for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
   return n;
 }
-export const svg = (name, label = "") => `<svg class="ic ic-sm" ${label ? `role="img" aria-label="${esc(label)}"` : `aria-hidden="true"`}><use href="img/icons.svg?v=2.0.0-dev.1#i-${name}"/></svg>`;
+export const svg = (name, label = "") => `<svg class="ic ic-sm" ${label ? `role="img" aria-label="${esc(label)}"` : `aria-hidden="true"`}><use href="img/icons.svg?v=2.0.0-dev.2#i-${name}"/></svg>`;
 /** mark element as right/wrong with an icon + word (never colour alone, §2.7) */
 export function markEl(node, ok, word) {
   node.classList.remove("right", "wrong", "sel"); node.classList.add(ok ? "right" : "wrong");

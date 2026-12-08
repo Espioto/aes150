@@ -1,12 +1,12 @@
 // js/main.js — boot: shell, router, onboarding, version check, outbox retry. Owner: F1 (fixes: FX).
-import { VERSION, FLAGS, SUPABASE_URL } from "./config.js?v=2.0.0-dev.1";
-import * as store from "./store.js?v=2.0.0-dev.1";
-import { initShell } from "./ui/shell.js?v=2.0.0-dev.1";
-import { start } from "./router.js?v=2.0.0-dev.1";
-import { flushOutbox } from "./ui/modals.js?v=2.0.0-dev.1";
-import { icon } from "./ui/components.js?v=2.0.0-dev.1";
-import { maybeShow } from "./pages/onboarding.js?v=2.0.0-dev.1";
-import { isOutdated } from "./ui/version.js?v=2.0.0-dev.1";
+import { VERSION, FLAGS, SUPABASE_URL } from "./config.js?v=2.0.0-dev.2";
+import * as store from "./store.js?v=2.0.0-dev.2";
+import { initShell } from "./ui/shell.js?v=2.0.0-dev.2";
+import { start } from "./router.js?v=2.0.0-dev.2";
+import { flushOutbox } from "./ui/modals.js?v=2.0.0-dev.2";
+import { icon } from "./ui/components.js?v=2.0.0-dev.2";
+import { maybeShow } from "./pages/onboarding.js?v=2.0.0-dev.2";
+import { isOutdated } from "./ui/version.js?v=2.0.0-dev.2";
 
 initShell();
 start();
@@ -50,7 +50,7 @@ setInterval(checkVersion, 10 * 60e3);
 setTimeout(async () => {
   if (!(FLAGS && FLAGS.social && SUPABASE_URL)) return;
   try {
-    const supa = await import("./net/supa.js?v=2.0.0-dev.1");
+    const supa = await import("./net/supa.js?v=2.0.0-dev.2");
     const cfg = await supa.appConfig();
     if (cfg && cfg.min_version && isOutdated(VERSION, cfg.min_version)) showBanner("A newer version is out — reload to keep games and leaderboards working.", cfg.min_version);
   } catch {}

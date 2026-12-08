@@ -1,6 +1,6 @@
 // #/timeline — curated timelines (data/timelines.js, CONTENT §7); falls back to dated items per deck. Owner: F1.
-import { ITEMS, BY_ID, DECKS } from "../../data/index.js?v=2.0.0-dev.1";
-import { esc, icon, emptyState } from "../ui/components.js?v=2.0.0-dev.1";
+import { ITEMS, BY_ID, DECKS } from "../../data/index.js?v=2.0.0-dev.2";
+import { esc, icon, emptyState } from "../ui/components.js?v=2.0.0-dev.2";
 
 export const title = "Timelines";
 const V = { id: "", hide: false };
@@ -15,7 +15,7 @@ const yNum = y => { const m = /-?\d{3,4}/.exec(String(y)); return m ? +m[0] : 0;
 
 export async function render(el, ctx) {
   let lines = [];
-  try { const m = await import("../../data/timelines.js?v=2.0.0-dev.1"); lines = m.TIMELINES || m.default || []; } catch {}
+  try { const m = await import("../../data/timelines.js?v=2.0.0-dev.2"); lines = m.TIMELINES || m.default || []; } catch {}
   lines = (Array.isArray(lines) ? lines : []).map((l, i) => ({ id: l.id || "t" + (i + 1), title: l.title || l.name || `Timeline ${i + 1}`, note: l.note || l.sub || "", events: normEvents(l.events || l.ev || l.items) }))
     .filter(l => l.events.length);
   let fallback = false;

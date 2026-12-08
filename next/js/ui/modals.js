@@ -5,10 +5,10 @@
 //   openOnboarding()                                 first visit + "Pick a username" chip
 //   openRecover()                                    "Use my username on this device" (Settings)
 //   flushOutbox() → Promise<number sent>             retry queued reports (main.js calls it on load)
-import { BY_ID } from "../../data/index.js?v=2.0.0-dev.1";
-import { EXAM_LABEL, FLAGS, SUPABASE_URL } from "../config.js?v=2.0.0-dev.1";
-import * as store from "../store.js?v=2.0.0-dev.1";
-import { esc, h, icon, $, $$, toast, announce, sourceLine, copyText, downloadText, flagInfo } from "./components.js?v=2.0.0-dev.1";
+import { BY_ID } from "../../data/index.js?v=2.0.0-dev.2";
+import { EXAM_LABEL, FLAGS, SUPABASE_URL } from "../config.js?v=2.0.0-dev.2";
+import * as store from "../store.js?v=2.0.0-dev.2";
+import { esc, h, icon, $, $$, toast, announce, sourceLine, copyText, downloadText, flagInfo } from "./components.js?v=2.0.0-dev.2";
 
 const OUTBOX = "aes150.m2.outbox";
 const stack = [];
@@ -86,7 +86,7 @@ function queue(payload) { const a = readOutbox(); a.push({ ...payload, ts: Date.
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("timeout"), { code: "timeout" })), ms))]);
 async function loadFeedback() {
   if (!FLAGS.social || !SUPABASE_URL) return null;
-  try { const m = await import("../net/feedback.js?v=2.0.0-dev.1"); return typeof m.send === "function" ? m : null; } catch { return null; }
+  try { const m = await import("../net/feedback.js?v=2.0.0-dev.2"); return typeof m.send === "function" ? m : null; } catch { return null; }
 }
 async function deliver(payload) {
   const fb = await loadFeedback();
@@ -197,7 +197,7 @@ export function openDisagree(itemOrId, { exercise = null, shownAnswer = null } =
 /* ================= account helpers ================= */
 async function loadAccount() {
   if (!FLAGS.social || !SUPABASE_URL) return null;
-  try { const m = await import("../net/account.js?v=2.0.0-dev.1"); return typeof m.claim === "function" ? m : null; } catch { return null; }
+  try { const m = await import("../net/account.js?v=2.0.0-dev.2"); return typeof m.claim === "function" ? m : null; } catch { return null; }
 }
 export function accountErrorText(e) {
   const c = String((e && (e.code || e.message)) || "").toLowerCase();
