@@ -1,0 +1,29 @@
+// Owned by the orchestrator (PLAN §6.2). Merges deck files with generated/freq.js.
+import { DECKS, TOPICS, TIERS } from "./meta.js";
+import FREQ from "./generated/freq.js";
+import d7 from "./items/d7.js"; import d8 from "./items/d8.js"; import d9 from "./items/d9.js"; import d10 from "./items/d10.js";
+import d11 from "./items/d11.js"; import d12 from "./items/d12.js"; import d13 from "./items/d13.js"; import d14 from "./items/d14.js";
+import SAMPLE from "./items/_sample.js";
+import PARKED from "./items/parked.js";
+import { FLAGS } from "../js/config.js";
+
+const real = [...d7, ...d8, ...d9, ...d10, ...d11, ...d12, ...d13, ...d14, ...(FLAGS.parked ? PARKED : [])];
+export const PARKED_COUNT = PARKED.length;   // "Not lectured yet" pack: deck "P", off until the professor covers it
+const raw = real.length ? real : SAMPLE;          // fixtures only until content lands
+export const USING_SAMPLE = !real.length;
+export const ITEMS = raw.map(it => {
+  const f = (it.cl && FREQ[it.cl]) || null;
+  const tier = it.tierOverride ?? (f ? f.tier : 4);
+  return { ...it, tier, asked: f ? f.asked : [], n: f ? f.n : 0, rs: f ? f.rs : "", weight: TIERS[tier].weight };
+});
+export const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+export { DECKS, TOPICS, TIERS };
+
+const examName = code => {            // "E2:F24#20" -> "Fall 2024 second midterm #20"
+  const m = /^E([12]):([FS])(\d\d)(EC)?#?(\w*)/.exec(code); if (!m) return code;
+  return `${m[2] === "F" ? "Fall" : "Summer"} 20${m[3]} ${m[1] === "2" ? "second" : "first"} midterm${m[4] ? " extra credit" : ""}${m[5] ? " #" + m[5] : ""}`;
+};
+export { examName };
+export function askedLabel(item) {
+  return item.n ? `Asked in ${item.n} past exam${item.n === 1 ? "" : "s"}` : "From the slides";
+}

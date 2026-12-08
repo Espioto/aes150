@@ -1,0 +1,498 @@
+// Exercise generators (PLAN §4.2, contract §6.2). Pure functions of (items, seed) — no DOM, no store.
+//   capabilities(item, { bank }) → Set<type>
+//   make(type, items, rng, { bank, pool, companions }) → Exercise | null      items[0] = the primary item
+//   makeSeeded(type, items, seed, opts) → same as make with a fixed seed (multiplayer: host sends { t, ids, seed })
+//   grade(ex, response) → { ok, items:[{ id, ok, slip, grade, fixes }], fixes, detail }
+//   solve(ex) → a perfect response · randomResponse(ex, rng) → a random response (simulation bots)
+//   reveal(ex) → { main, lines:[…] }  the correct answer for the feedback panel
+// Exercise = { type, grade:"recog"|"assist"|"recall", itemIds:[…], seed, prompt, data:{ ask, … }, secs }
+// Response shapes: mc/picmc {choice} · tf {value} · match {pairs:{leftKey:rightKey}} · sort {placed:[bucketIdx…]}
+//   order {order:[key…]} · cloze {fills:[text…]} · build {picked:[chipIdx…]} | {tokens:[tokenIdx…]} · typed/pictyped/list/outline {text}
+import { ITEMS } from "../../data/index.js";
+import * as J from "./judge.js";
+import { makeRng } from "./rng.js";
+
+export const TYPES = ["mc", "tf", "match", "sort", "picmc", "order", "cloze", "build", "typed", "list", "outline", "pictyped"];
+export const GRADE = { mc: "recog", tf: "recog", match: "recog", sort: "recog", picmc: "recog", order: "assist", cloze: "assist", build: "assist", typed: "recall", list: "recall", outline: "recall", pictyped: "recall" };
+export const LEVEL = { recog: 0, assist: 1, recall: 2 };
+export const BY_LEVEL = [["mc", "tf", "match", "sort", "picmc"], ["order", "cloze", "build"], ["typed", "list", "outline", "pictyped"]];
+export const RECALL_TYPES = BY_LEVEL[2];
+export const NAMES = { mc: "Multiple choice", tf: "True or false", match: "Match", sort: "Sort", picmc: "Picture", order: "Put in order", cloze: "Fill the blanks", build: "Build the answer", typed: "Type it", list: "Type the list", outline: "Keyword outline", pictyped: "Picture — type it" };
+const SECS = { mc: 20, tf: 15, picmc: 20, match: 45, sort: 45, order: 45, cloze: 40, build: 40, typed: 30, pictyped: 30, list: 60, outline: 60 };
+
+/** level (0 recog / 1 assist / 2 recall) of a type for an item — match on a long item's key points is "assist" */
+export function levelOf(type, item) { if (type === "match" && item && item.type === "long") return 1; return LEVEL[GRADE[type]]; }
+
+// ---------------------------------------------------------------- helpers
+export const scorable = i => !!(i && !i.noScore && !i.displayOnly && i.a);
+const nrm = J.norm;
+const uniqBy = (arr, f) => { const s = new Set(), out = []; for (const x of arr) { const k = f(x); if (!k || s.has(k)) continue; s.add(k); out.push(x); } return out; };
+export const ansText = i => (i.type === "list" || i.type === "long") ? String(i.a) : J.shortAns(i);
+const splitKp = t => { const s = String(t); const m = s.split(/\s+[—–]\s+/); return m.length > 1 ? { head: m[0].trim(), detail: m.slice(1).join(" — ").trim() } : { head: s.trim(), detail: "" }; };
+const kpHead = k => splitKp(k.t).head;
+const words = s => String(s).trim().split(/\s+/).filter(Boolean);
+const single = i => i && (i.type === "short" || i.type === "pic");
+
+const IDX = new WeakMap(), PIDS = new WeakMap(); let pidN = 0;
+const poolId = p => { let x = PIDS.get(p); if (!x) { x = ++pidN; PIDS.set(p, x); } return x; };
+const poolSig = p => { let x = PIDS.get(p); if (!x) { x = [...new Set(p.map(i => i.deck))].sort().join(",") + ":" + p.length; PIDS.set(p, x); } return x; };
+const countUpTo = (arr, f, k) => { let n = 0; for (const x of arr) if (f(x) && ++n >= k) return n; return n; };
+function index(bank) {
+  let x = IDX.get(bank); if (x) return x;
+  const all = bank.filter(scorable);
+  x = { all, byId: Object.fromEntries(all.map(i => [i.id, i])), caps: new Map(), dis: new Map() };
+  IDX.set(bank, x); return x;
+}
+const bankOf = opts => (opts && opts.bank) || ITEMS;
+
+/** wrong answers for a single-answer item: hand-written ch first, then same deck + cat, then same cat. Never passes the checker. */
+function distractors(item, bank, r, k = 3) {
+  const X = index(bank);
+  const key = item.id;
+  let pool = X.dis.get(key);
+  if (!pool) {
+    const own = new Set(J.altsOf(item).map(nrm));
+    const cand = [];
+    const ok = s => { const n = nrm(s); return n && !own.has(n) && !J.judge(item, s).ok; };
+    for (const c of item.ch || []) if (ok(c)) cand.push({ t: c, rank: 0 });
+    const others = X.all.filter(o => o.id !== item.id && single(o) && o.cat === item.cat);
+    const sameDeck = others.filter(o => o.deck === item.deck), otherDeck = others.filter(o => o.deck !== item.deck);
+    for (const [arr, rank] of [[sameDeck, 1], [otherDeck, 2]]) {
+      let n = 0;
+      for (const o of arr) { const t = ansText(o); if (ok(t)) { cand.push({ t, rank }); if (++n > 12) break; } }
+    }
+    pool = uniqBy(cand, c => nrm(c.t));
+    X.dis.set(key, pool);
+  }
+  if (!r) return pool.slice(0, k).map(c => c.t);
+  const out = [];
+  for (const rank of [0, 1, 2]) { const tier = r.shuffle(pool.filter(c => c.rank === rank)); for (const c of tier) { if (out.length >= k) break; out.push(c.t); } }
+  return out.slice(0, k);
+}
+/** wrong options for a list / long item (things that are NOT part of the answer) */
+function nonMembers(item, bank, r, k = 3) {
+  const X = index(bank);
+  const key = item.id + "|nm";
+  let pool = X.dis.get(key);
+  if (!pool) {
+    const cand = [];
+    if (item.type === "long") (item.distract || []).forEach(d => cand.push({ t: d, rank: 0 }));
+    else {
+      const ok = s => nrm(s) && !J.judge({ ...item, need: 1 }, s).ok;
+      for (const c of item.ch || []) if (ok(c)) cand.push({ t: c, rank: 0 });
+      const others = X.all.filter(o => o.id !== item.id && o.deck === item.deck && (o.cat === item.cat));
+      let n = 0;
+      for (const o of others) {
+        const ts = o.type === "list" ? o.parts.map(p => p[0]) : single(o) ? [ansText(o)] : [];
+        for (const t of ts) if (ok(t)) { cand.push({ t, rank: 1 }); n++; }
+        if (n > 12) break;
+      }
+    }
+    pool = uniqBy(cand, c => nrm(c.t));
+    X.dis.set(key, pool);
+  }
+  if (!r) return pool.slice(0, k).map(c => c.t);
+  const out = [];
+  for (const rank of [0, 1]) for (const c of r.shuffle(pool.filter(c => c.rank === rank))) { if (out.length >= k) break; out.push(c.t); }
+  return out;
+}
+/** the cased answer text inside `why`, for the auto cloze */
+function clozeFromWhy(item) {
+  if (!item.why) return null;
+  const alts = J.altsOf(item).sort((a, b) => b.length - a.length);
+  for (const a of alts) {
+    const m = nrm(a); if (m.length < 3) continue;
+    const cased = J.findCased(item.why, m);
+    if (!cased) continue;
+    const at = item.why.indexOf(cased); if (at < 0) continue;
+    return { before: item.why.slice(0, at), blank: cased, after: item.why.slice(at + cased.length) };
+  }
+  return null;
+}
+const parseCloze = s => {
+  const segs = [], blanks = []; let last = 0; const re = /\{\{([^}]+)\}\}/g; let m;
+  while ((m = re.exec(s))) { if (m.index > last) segs.push(s.slice(last, m.index)); segs.push({ b: blanks.length }); blanks.push(m[1].trim()); last = re.lastIndex; }
+  if (last < s.length) segs.push(s.slice(last));
+  return { segs, blanks };
+};
+const maskYears = t => String(t).replace(/\s*\(\s*1[5-9]\d\d(?:\s*[-–]\s*\d{2,4})?\s*\)/g, "").replace(/\b(in|of|by)\s+1[5-9]\d\d(?:[-–]\d{2,4})?\b/gi, "").replace(/\b1[5-9]\d\d(?:[-–]\d{2,4})?\b/g, "…").replace(/^[\s…]*[:,–—-]\s*/, "").replace(/\s{2,}/g, " ").trim();
+const EVENTY = new Set(["event", "law", "treaty", "case", "date", "org", "work"]);
+const orderable = o => Number.isInteger(o.year) && EVENTY.has(o.cat) && !!o.label;
+const hasYear = t => /\b1[5-9]\d\d\b/.test(String(t));
+const kpWithDetail = i => (i.kp || []).filter(k => splitKp(k.t).detail);
+
+// companions for bundles (match / sort / order). `pool` restricts to the round's decks.
+function companionsFor(type, item, bank, opts) {
+  const X = index(bank);
+  const pool = (opts && opts.pool) ? opts.pool.filter(scorable) : X.all;
+  const prefer = (opts && opts.companions) || [];
+  const fits = {
+    match: o => o.label && (single(o) || o.type === "list") && o.id !== item.id,
+    order: o => orderable(o) && o.id !== item.id,
+    sort: o => o.group && o.id !== item.id,
+  }[type];
+  const seen = new Set(), out = [];
+  for (const o of [...prefer, ...pool]) if (o && fits(o) && !seen.has(o.id)) { seen.add(o.id); out.push(o); }
+  return out;
+}
+const MATCH_OK = (a, b) => nrm(a.label) !== nrm(b.label) && nrm(ansText(a)) !== nrm(ansText(b)) && !J.judge(a, ansText(b)).ok && !J.judge(b, ansText(a)).ok;
+
+// ---------------------------------------------------------------- capabilities
+export function capabilities(item, opts = {}) {
+  const bank = bankOf(opts);
+  const X = index(bank);
+  const poolKey = opts.pool ? "|p" + (opts.poolKey || poolSig(opts.pool)) : "";
+  const ck = item.id + poolKey;
+  if (X.caps.has(ck)) return new Set(X.caps.get(ck));
+  const s = new Set();
+  if (!scorable(item)) { X.caps.set(ck, s); return new Set(s); }
+  const decks = companionsFor;
+  if (single(item)) {
+    const nd = distractors(item, bank, null, 3).length;
+    if (item.type === "short") { s.add("typed"); if (nd >= 3) s.add("mc"); if (clozeFromWhy(item) && nd >= 2) s.add("cloze"); }
+    if (item.img) { s.add("pictyped"); if (nd >= 3) s.add("picmc"); }
+    if ((item.tf && item.tf.length) || (item.label && nd >= 1)) s.add("tf");
+    { const w = words(ansText(item)).length; if (w >= 2 && w <= 7) s.add("build"); }
+    if (item.label && countUpTo(decks("match", item, bank, opts), o => MATCH_OK(item, o), 3) >= 3) s.add("match");
+    if (orderable(item)) { const c = decks("order", item, bank, opts); if (new Set(c.map(o => o.year).filter(y => y !== item.year)).size >= 3) s.add("order"); }
+    if (item.group) { const c = decks("sort", item, bank, opts); if (new Set(c.map(o => o.group).filter(g => g !== item.group)).size >= 1 && c.length >= 4) s.add("sort"); }
+    if (item.cloze) s.add("cloze");
+  } else if (item.type === "list") {
+    const nm = nonMembers(item, bank, null, 3).length;
+    s.add("list"); s.add("cloze");
+    if (item.parts.length >= 3 && nm >= 1) s.add("mc"); else if (nm >= 3) s.add("mc");
+    if ((item.tf && item.tf.length) || nm >= 1) s.add("tf");
+    if (nm >= 2) { s.add("sort"); s.add("build"); }
+    if (item.label && countUpTo(decks("match", item, bank, opts), o => MATCH_OK(item, o), 3) >= 3) s.add("match");
+    if (item.img) { s.add("pictyped"); }
+  } else if (item.type === "long") {
+    s.add("outline"); s.add("build"); s.add("mc"); s.add("tf"); s.add("sort");
+    if (kpWithDetail(item).length >= 3) s.add("match");
+    if (kpWithDetail(item).length >= 2 || item.cloze) s.add("cloze");
+  }
+  if (Array.isArray(item.order) && item.order.length >= 3) s.add("order");
+  X.caps.set(ck, s);
+  return new Set(s);
+}
+
+// ---------------------------------------------------------------- make
+export function makeSeeded(type, items, seed, opts = {}) { return make(type, items, makeRng(seed >>> 0), { ...opts, _seed: seed >>> 0 }); }
+
+export function make(type, items, rng, opts = {}) {
+  items = (Array.isArray(items) ? items : [items]).filter(Boolean);
+  const item = items[0]; if (!item || !scorable(item)) return null;
+  const bank = bankOf(opts);
+  const seed = opts._seed != null ? opts._seed : (makeRng(rng).int(2 ** 31));
+  const r = makeRng(seed);
+  const gen = GEN[type]; if (!gen) return null;
+  let ex = null;
+  try { ex = gen(item, items, r, bank, opts); } catch (e) { if (opts.debug) throw e; ex = null; }
+  if (!ex) return null;
+  return { type, grade: ex.grade || GRADE[type], itemIds: ex.itemIds || [item.id], seed, prompt: ex.prompt, data: ex.data, secs: SECS[type] };
+}
+
+const GEN = {
+  mc(item, _items, r, bank) {
+    if (single(item)) {
+      const d = distractors(item, bank, r, 3); if (d.length < 3) return null;
+      const opts = r.shuffle([ansText(item), ...d]);
+      return { prompt: item.q, data: { ask: "Pick the answer", options: opts, answer: opts.indexOf(ansText(item)), form: "one", ...(item.type === "pic" && item.img ? { img: item.img, alt: item.alt } : {}) } };
+    }
+    if (item.type === "list") {
+      const nm = nonMembers(item, bank, r, 3);
+      if (item.parts.length >= 3 && nm.length >= 1) {
+        const ins = r.sample(item.parts, 3).map(p => p[0]); const odd = nm[0];
+        const opts = r.shuffle([...ins, odd]);
+        return { prompt: item.q, data: { ask: "Which of these is NOT one of them?", options: opts, answer: opts.indexOf(odd), form: "not" } };
+      }
+      if (nm.length < 3) return null;
+      const right = r.pick(item.parts)[0]; const opts = r.shuffle([right, ...nm.slice(0, 3)]);
+      return { prompt: item.q, data: { ask: "Which of these is one of them?", options: opts, answer: opts.indexOf(right), form: "is" } };
+    }
+    if (item.type === "long") {
+      const right = r.pick(item.kp).t; const wrong = r.sample(item.distract, 3);
+      const opts = r.shuffle([right, ...wrong]);
+      return { prompt: item.q, data: { ask: "Which of these is one of the right points?", options: opts, answer: opts.indexOf(right), form: "is" } };
+    }
+    return null;
+  },
+  picmc(item, items, r, bank) {
+    if (!item.img) return null;
+    const d = distractors(item, bank, r, 3); if (d.length < 3) return null;
+    const opts = r.shuffle([ansText(item), ...d]);
+    return { prompt: item.q, data: { ask: "Who or what is this?", img: item.img, alt: item.alt || "Picture from the slides", options: opts, answer: opts.indexOf(ansText(item)), form: "one" } };
+  },
+  tf(item, _items, r, bank) {
+    const hand = item.tf && item.tf.length ? item.tf : null;
+    // hand-written statements first (2 of 3 times when an automatic one is also possible)
+    const autoOk = single(item) ? !!item.label : (item.type === "list" || item.type === "long");
+    if (hand && (!autoOk || r.next() < 0.67)) {
+      const t = r.pick(hand);
+      return { prompt: t.s, data: { ask: "True or false?", statement: t.s, value: !!t.v, fix: t.fix || "", cue: "" } };
+    }
+    const truth = r.chance(0.5);
+    if (single(item)) {
+      if (!item.label) return null;
+      const d = distractors(item, bank, r, 1); if (!d.length && !truth) return null;
+      const shown = truth || !d.length ? ansText(item) : d[0];
+      const st = `${item.label}: ${shown}`;
+      return { prompt: st, data: { ask: "True or false?", statement: st, value: shown === ansText(item), fix: shown === ansText(item) ? "" : `No — ${item.label}: ${ansText(item)}.`, cue: item.label, shown } };
+    }
+    if (item.type === "list") {
+      const nm = nonMembers(item, bank, r, 1);
+      const useTrue = truth || !nm.length;
+      const shown = useTrue ? r.pick(item.parts)[0] : nm[0];
+      const st = `${shown} is one of the answers.`;
+      return { prompt: st, data: { ask: "True or false?", context: item.q, statement: st, value: useTrue, fix: useTrue ? "" : `No — the answer is ${item.a}.` } };
+    }
+    if (item.type === "long") {
+      const useTrue = truth;
+      const shown = useTrue ? r.pick(item.kp).t : r.pick(item.distract);
+      return { prompt: shown, data: { ask: "True or false? This is one of the right points.", context: item.q, statement: shown, value: useTrue, fix: useTrue ? "" : `Not one of them. The points are: ${item.kp.map(kpHead).join("; ")}.` } };
+    }
+    return null;
+  },
+  match(item, items, r, bank, opts) {
+    if (item.type === "long") {
+      let kps = kpWithDetail(item); if (kps.length < 3) return null;
+      kps = kps.length > 5 ? r.sample(kps, 5) : kps;
+      const left = kps.map((k, x) => ({ k: "p" + x, t: splitKp(k.t).head }));
+      const right = r.shuffle(kps.map((k, x) => ({ k: "p" + x, t: splitKp(k.t).detail })));
+      return { grade: "assist", prompt: item.q, data: { ask: "Match each point to its detail", left, right, pairs: Object.fromEntries(left.map(l => [l.k, l.k])) } };
+    }
+    if (!item.label) return null;
+    const L = r.fork("layout");
+    let chosen = [item];
+    const given = items.slice(1).filter(o => o.label);
+    const coin = r.chance(0.5), pool = r.shuffle(companionsFor("match", item, bank, opts));
+    if (given.length >= 3) chosen = [item, ...given.slice(0, 4)];
+    else {
+      const want = coin ? 4 : 5;
+      for (const o of [...given, ...pool.filter(o => !given.includes(o))]) { if (chosen.length >= want) break; if (chosen.every(c => MATCH_OK(c, o))) chosen.push(o); }
+    }
+    if (chosen.length < 4) return null;
+    const left = L.shuffle(chosen.map(o => ({ k: o.id, t: o.label })));
+    const right = L.shuffle(chosen.map(o => ({ k: o.id, t: ansText(o) })));
+    return { itemIds: chosen.map(o => o.id), prompt: "Match each clue to its answer", data: { ask: "Pick a clue, then its answer", left, right, pairs: Object.fromEntries(chosen.map(o => [o.id, o.id])) } };
+  },
+  sort(item, items, r, bank, opts) {
+    if (item.type === "list" || item.type === "long") {
+      const ins = item.type === "list" ? item.parts.map(p => p[0]) : item.kp.map(kpHead);
+      const nm = item.type === "list" ? nonMembers(item, bank, r, 4) : r.sample(item.distract, Math.min(4, item.distract.length)).map(d => splitKp(d).head);
+      if (nm.length < 2) return null;
+      const yes = ins.length > 6 ? r.sample(ins, 6) : ins;
+      const no = nm.slice(0, Math.max(2, Math.min(4, 9 - yes.length)));
+      const cards = r.shuffle([...yes.map(t => ({ t, b: 0 })), ...no.map(t => ({ t, b: 1 }))]);
+      return { prompt: item.q, data: { ask: "Sort each card", mode: "member", buckets: ["Part of the answer", "Not part of it"], cards } };
+    }
+    if (!item.group) return null;
+    const L = r.fork("layout");
+    let chosen = [item];
+    const given = items.slice(1).filter(o => o.group);
+    if (given.length >= 3) chosen = [item, ...given];
+    else {
+      const comp = companionsFor("sort", item, bank, opts);
+      const groups = uniqBy(r.shuffle(comp.map(o => o.group)).filter(g => g !== item.group), g => g);
+      if (!groups.length) return null;
+      const bucketGroups = [item.group, ...groups.slice(0, r.chance(0.5) ? 2 : 3)];
+      const used = new Set([nrm(ansText(item))]);
+      bucketGroups.forEach((g, bi) => {
+        let n = bi === 0 ? 1 : 0;
+        for (const o of r.shuffle(comp.filter(o => o.group === g))) { if (n >= 3 || chosen.length >= 10) break; const t = ansText(o); if (used.has(nrm(t))) continue; used.add(nrm(t)); chosen.push(o); n++; }
+      });
+    }
+    const buckets = uniqBy(chosen.map(o => o.group), g => g);
+    if (buckets.length < 2 || chosen.length < 4) return null;
+    const cards = L.shuffle(chosen.map(o => ({ t: ansText(o), b: buckets.indexOf(o.group), id: o.id })));
+    return { itemIds: chosen.map(o => o.id), prompt: "Which group does each belong to?", data: { ask: "Sort each card into its group (keys 1-" + buckets.length + ")", mode: "group", buckets, cards } };
+  },
+  order(item, items, r, bank, opts) {
+    let rows, answer, itemIds = [item.id], prompt;
+    const yearMode = orderable(item) && (items.length > 1 || r.chance(0.4)) && (items.length > 3 || companionsFor("order", item, bank, opts).length >= 3);
+    if (Array.isArray(item.order) && item.order.length >= 3 && !yearMode) {
+      const seq = item.order.length > 6 ? item.order.slice(0, 6) : item.order;
+      rows = seq.map((t, x) => ({ k: "o" + x, t })); answer = rows.map(x => x.k);
+      prompt = item.q;
+    } else {
+      if (!orderable(item)) return null;
+      let chosen = [item]; const years = new Set([item.year]);
+      const given = items.slice(1).filter(o => Number.isInteger(o.year));
+      const want = r.chance(0.5) ? 4 : 5;
+      if (given.length >= 3) chosen = [item, ...given];
+      else for (const o of [...given, ...r.shuffle(companionsFor("order", item, bank, opts))]) { if (chosen.length >= want) break; if (!years.has(o.year)) { years.add(o.year); chosen.push(o); } }
+      if (chosen.length < 4) return null;
+      rows = chosen.map(o => (o.cat === "date" || o.cat === "number" || hasYear(ansText(o)))
+        ? { k: o.id, t: maskYears(o.label || o.q), sub: "", y: o.year }
+        : { k: o.id, t: ansText(o), sub: o.label ? maskYears(o.label) : "", y: o.year });
+      answer = chosen.slice().sort((a, b) => a.year - b.year).map(o => o.id);
+      itemIds = chosen.map(o => o.id);
+      prompt = "Put these in order, earliest first";
+    }
+    const L = r.fork("layout");
+    let shuffled = L.shuffle(rows);
+    for (let t = 0; t < 5 && shuffled.every((x, i) => x.k === answer[i]); t++) shuffled = L.shuffle(rows);
+    if (shuffled.every((x, i) => x.k === answer[i])) shuffled = rows.slice().reverse();
+    return { itemIds, prompt, data: { ask: "Earliest at the top. Move rows with Alt+↑/↓ or the arrow buttons.", rows: shuffled, answer } };
+  },
+  cloze(item, _items, r, bank) {
+    let segs, blanks, extra = [];
+    if (item.cloze && (r.chance(0.7) || item.type === "short")) { ({ segs, blanks } = parseCloze(item.cloze)); extra = item.type === "list" || item.type === "long" ? nonMembers(item, bank, r, 3) : distractors(item, bank, r, 3); }
+    else if (single(item)) {
+      const w = clozeFromWhy(item); if (!w) return null;
+      segs = [w.before, { b: 0 }, w.after].filter(x => x !== ""); blanks = [w.blank]; extra = distractors(item, bank, r, 3);
+      if (extra.length < 2) return null;
+    } else if (item.type === "list") {
+      const a = String(item.a); const firsts = item.parts.map(p => p[0]);
+      const hits = firsts.map(f => ({ f, at: a.toLowerCase().indexOf(f.toLowerCase()) })).filter(h => h.at >= 0).sort((x, y) => x.at - y.at);
+      const pick = new Set(r.sample(hits, Math.min(4, hits.length)).map(h => h.f));
+      if (hits.length >= 2) {
+        segs = []; blanks = []; let last = 0;
+        for (const h of hits) { if (!pick.has(h.f) || h.at < last) continue; segs.push(a.slice(last, h.at)); segs.push({ b: blanks.length }); blanks.push(a.substr(h.at, h.f.length)); last = h.at + h.f.length; }
+        segs.push(a.slice(last)); segs = segs.filter(x => x !== "");
+      } else {
+        const need = Math.min(item.need || item.parts.length, 4);
+        const ps = r.sample(item.parts, need).map(p => p[0]);
+        segs = []; blanks = []; ps.forEach((p, x) => { if (x) segs.push(x === ps.length - 1 ? " and " : ", "); segs.push({ b: blanks.length }); blanks.push(p); });
+      }
+      extra = nonMembers(item, bank, r, 3);
+    } else if (item.type === "long") {
+      let kps = kpWithDetail(item); if (kps.length < 2) return null;
+      kps = r.sample(kps, Math.min(3, kps.length));
+      segs = []; blanks = [];
+      kps.forEach((k, x) => { const s = splitKp(k.t); if (x) segs.push("\n"); segs.push({ b: blanks.length }); segs.push(" — " + s.detail); blanks.push(s.head); });
+      extra = r.sample(item.distract, Math.min(3, item.distract.length)).map(d => splitKp(d).head);
+    } else return null;
+    const bank2 = uniqBy([...blanks, ...extra.slice(0, blanks.length > 2 ? 2 : 3)], nrm);
+    return { prompt: item.q, data: { ask: "Fill each blank from the word bank", segs, blanks, bank: r.shuffle(bank2), ...(item.type === "pic" && item.img ? { img: item.img, alt: item.alt } : {}) } };
+  },
+  build(item, _items, r, bank) {
+    if (item.type === "long") {
+      const right = item.kp.length > 4 ? r.sample(item.kp, 4) : item.kp;
+      const wrong = r.sample(item.distract, Math.min(3, item.distract.length));
+      const chips = r.shuffle([...right.map(k => ({ t: k.t, ok: true })), ...wrong.map(t => ({ t, ok: false }))]);
+      return { prompt: item.q, data: { ask: `Pick the ${right.length} right points`, mode: "chips", chips, pick: right.length } };
+    }
+    if (item.type === "list") {
+      const nm = nonMembers(item, bank, r, 3); if (nm.length < 2) return null;
+      const right = item.parts.length > 5 ? r.sample(item.parts, 5) : item.parts;
+      const chips = r.shuffle([...right.map(p => ({ t: p[0], ok: true })), ...nm.map(t => ({ t, ok: false }))]);
+      return { prompt: item.q, data: { ask: `Pick all ${right.length} that belong`, mode: "chips", chips, pick: right.length } };
+    }
+    const ans = words(ansText(item)); if (ans.length < 2 || ans.length > 7) return null;
+    const decoyPool = uniqBy(distractors(item, bank, r, 3).flatMap(words).filter(w => !ans.some(a => nrm(a) === nrm(w))), nrm);
+    const decoys = r.sample(decoyPool, Math.min(3, decoyPool.length));
+    const tokens = r.shuffle([...ans, ...decoys]);
+    return { prompt: item.q, data: { ask: "Build the answer — tap the words in order", mode: "words", tokens, answer: ans, ...(item.img ? { img: item.img, alt: item.alt } : {}) } };
+  },
+  typed(item) {
+    if (item.type !== "short") return null;
+    return { prompt: item.q, data: { ask: "Type the answer — spelling counts" } };
+  },
+  pictyped(item) {
+    if (!item.img) return null;
+    return { prompt: item.q, data: { ask: "Type the answer — spelling counts", img: item.img, alt: item.alt || "Picture from the slides" } };
+  },
+  list(item) {
+    if (item.type !== "list") return null;
+    const need = Math.min(item.need || item.parts.length, item.parts.length);
+    return { prompt: item.q, data: { ask: `Type ${need === item.parts.length ? "all " + need : need + " of " + item.parts.length} — separate with commas or new lines`, need, total: item.parts.length } };
+  },
+  outline(item) {
+    if (item.type !== "long") return null;
+    const need = Math.min(item.need || item.kp.length, item.kp.length);
+    return { prompt: item.q, data: { ask: `List ${need} point${need > 1 ? "s" : ""} — keywords are enough`, need, total: item.kp.length } };
+  },
+};
+
+// ---------------------------------------------------------------- grade / solve / reveal
+const itemOf = (id, opts) => index(bankOf(opts)).byId[id] || (opts && opts.byId && opts.byId[id]);
+export function grade(ex, resp = {}, opts = {}) {
+  const d = ex.data, g = ex.grade, ids = ex.itemIds;
+  const all = ok => ({ ok, items: ids.map(id => ({ id, ok, slip: false, grade: g, fixes: [] })), fixes: [], detail: {} });
+  switch (ex.type) {
+    case "mc": case "picmc": return { ...all(resp.choice === d.answer), detail: { choice: resp.choice } };
+    case "tf": return { ...all(resp.value === d.value), detail: { value: resp.value } };
+    case "match": {
+      const pairs = resp.pairs || {}; const wrong = d.left.filter(l => pairs[l.k] !== d.pairs[l.k]).map(l => l.k);
+      if (ids.length > 1 && d.left.every(l => ids.includes(l.k))) {
+        const items = ids.map(id => ({ id, ok: !wrong.includes(id), slip: false, grade: g, fixes: [] }));
+        return { ok: !wrong.length, items, fixes: [], detail: { wrong } };
+      }
+      return { ...all(!wrong.length), detail: { wrong } };
+    }
+    case "sort": {
+      const placed = resp.placed || []; const wrong = d.cards.map((c, i) => placed[i] === c.b ? -1 : i).filter(i => i >= 0);
+      if (d.mode === "group") {
+        const items = ids.map(id => ({ id, ok: d.cards.every((c, i) => c.id !== id || placed[i] === c.b), slip: false, grade: g, fixes: [] }));
+        return { ok: !wrong.length, items, fixes: [], detail: { wrong } };
+      }
+      return { ...all(!wrong.length), detail: { wrong } };
+    }
+    case "order": {
+      const ord = resp.order || []; const wrongPos = d.answer.map((k, i) => ord[i] === k ? -1 : i).filter(i => i >= 0);
+      if (ids.length > 1) {
+        const items = ids.map(id => ({ id, ok: ord.indexOf(id) === d.answer.indexOf(id), slip: false, grade: g, fixes: [] }));
+        return { ok: !wrongPos.length, items, fixes: [], detail: { wrongPos } };
+      }
+      return { ...all(!wrongPos.length), detail: { wrongPos } };
+    }
+    case "cloze": { const f = resp.fills || []; const wrong = d.blanks.map((b, i) => nrm(f[i]) === nrm(b) ? -1 : i).filter(i => i >= 0); return { ...all(!wrong.length), detail: { wrong } }; }
+    case "build": {
+      if (d.mode === "chips") { const p = new Set(resp.picked || []); const ok = d.chips.every((c, i) => c.ok === p.has(i)); return { ...all(ok), detail: { picked: [...p] } }; }
+      const built = (resp.tokens || []).map(i => d.tokens[i]); const ok = nrm(built.join(" ")) === nrm(d.answer.join(" "));
+      return { ...all(ok), detail: { built } };
+    }
+    case "typed": case "pictyped": case "list": case "outline": {
+      const item = itemOf(ids[0], opts); const r = J.judge(item, resp.text || "");
+      return { ok: r.ok, items: [{ id: ids[0], ok: r.ok, slip: r.slip, grade: g, fixes: r.fixes }], fixes: r.fixes, detail: { judge: r, text: resp.text || "" } };
+    }
+  }
+  return all(false);
+}
+export function solve(ex, opts = {}) {
+  const d = ex.data;
+  switch (ex.type) {
+    case "mc": case "picmc": return { choice: d.answer };
+    case "tf": return { value: d.value };
+    case "match": return { pairs: { ...d.pairs } };
+    case "sort": return { placed: d.cards.map(c => c.b) };
+    case "order": return { order: d.answer.slice() };
+    case "cloze": return { fills: d.blanks.slice() };
+    case "build": if (d.mode === "chips") return { picked: d.chips.map((c, i) => c.ok ? i : -1).filter(i => i >= 0) };
+      { const used = new Set(); return { tokens: d.answer.map(w => { const i = d.tokens.findIndex((t, k) => !used.has(k) && t === w); used.add(i); return i; }) }; }
+    case "typed": case "pictyped": return { text: ansText(itemOf(ex.itemIds[0], opts)) };
+    case "list": { const it = itemOf(ex.itemIds[0], opts); return { text: it.parts.slice(0, d.need).map(p => p[0]).join(", ") }; }
+    case "outline": { const it = itemOf(ex.itemIds[0], opts); return { text: it.kp.slice(0, d.need).map(k => k.k[0]).join(", ") }; }
+  }
+  return {};
+}
+export function randomResponse(ex, rng, opts = {}) {
+  const r = makeRng(rng); const d = ex.data;
+  if (r.chance(0.5)) return solve(ex, opts);
+  switch (ex.type) {
+    case "mc": case "picmc": return { choice: r.int(d.options.length) };
+    case "tf": return { value: r.chance(0.5) };
+    case "match": { const rk = r.shuffle(d.right.map(x => x.k)); return { pairs: Object.fromEntries(d.left.map((l, i) => [l.k, rk[i]])) }; }
+    case "sort": return { placed: d.cards.map(() => r.int(d.buckets.length)) };
+    case "order": return { order: r.shuffle(d.answer) };
+    case "cloze": return { fills: d.blanks.map(() => r.pick(d.bank)) };
+    case "build": return d.mode === "chips" ? { picked: d.chips.map((_, i) => i).filter(() => r.chance(0.5)) } : { tokens: r.shuffle(d.tokens.map((_, i) => i)).slice(0, d.answer.length) };
+    default: { const s = solve(ex, opts).text || ""; return { text: r.chance(0.5) ? s.split("").map((c, i) => i === 2 ? "x" : c).join("") : "no idea" }; }
+  }
+}
+export function reveal(ex, opts = {}) {
+  const d = ex.data, it = itemOf(ex.itemIds[0], opts);
+  switch (ex.type) {
+    case "mc": case "picmc": return d.form === "not" ? { main: `Not one of them: ${d.options[d.answer]}`, lines: [`The answer: ${it.a}`] } : { main: d.options[d.answer], lines: it && d.form === "one" ? [] : it ? [`Full answer: ${it.a}`] : [] };
+    case "tf": return { main: d.value ? "True" : "False", lines: [d.fix, it && it.type !== "long" ? `Answer: ${it.a}` : ""].filter(Boolean) };
+    case "match": return { main: "", lines: d.left.map(l => `${l.t} → ${d.right.find(x => x.k === d.pairs[l.k]).t}`) };
+    case "sort": return { main: "", lines: d.buckets.map((b, bi) => `${b}: ${d.cards.filter(c => c.b === bi).map(c => c.t).join(" · ")}`) };
+    case "order": { const byK = Object.fromEntries(d.rows.map(x => [x.k, x])); return { main: "", lines: d.answer.map((k, i) => `${i + 1}. ${byK[k].t}${byK[k].y ? ` (${byK[k].y})` : ""}`) }; }
+    case "cloze": return { main: d.segs.map(s => typeof s === "string" ? s : d.blanks[s.b]).join(""), lines: [] };
+    case "build": return d.mode === "chips" ? { main: "", lines: d.chips.filter(c => c.ok).map(c => c.t) } : { main: d.answer.join(" "), lines: [] };
+    case "list": return { main: it.a, lines: [`Any ${d.need} of the ${d.total} count.`] };
+    case "outline": return { main: it.a, lines: it.kp.map(k => k.t) };
+    default: return { main: it ? it.a : "", lines: [] };
+  }
+}
+export default { TYPES, GRADE, LEVEL, BY_LEVEL, NAMES, capabilities, make, makeSeeded, grade, solve, randomResponse, reveal, levelOf, ansText, scorable };
