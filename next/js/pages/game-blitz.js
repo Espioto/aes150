@@ -3,12 +3,13 @@
 // in a game. Points per right answer: 15 (asked 6+ times) / 12 / 10, times the streak multiplier
 // (×2 after 3 in a row, ×3 after 6, ×4 after 9). A miss resets the streak. Best score per deck.
 // Keyboard: T/F (or 1/2) for True/False, 1-4 for multiple choice, Enter to start / play again.
-import * as store from "../store.js?v=2.0.0";
-import { make, capabilities } from "../engine/exgen.js?v=2.0.0";
-import { makeRng } from "../engine/rng.js?v=2.0.0";
-import { BY_ID } from "../../data/index.js?v=2.0.0";
-import { esc, icon, announce, h } from "../ui/components.js?v=2.0.0";
-import { POOL, ensureCss, prefs, onKeys, deckSeg, weightedOrder, finishXp, showResults, gameHead, stat, deckShort, DECK_IDS } from "./play.js?v=2.0.0";
+import * as store from "../store.js?v=2.0.1";
+import { make, capabilities } from "../engine/exgen.js?v=2.0.1";
+import { makeRng } from "../engine/rng.js?v=2.0.1";
+import { BY_ID } from "../../data/index.js?v=2.0.1";
+import { esc, icon, announce, h } from "../ui/components.js?v=2.0.1";
+import { taskHtml } from "../ui/exercises/_util.js?v=2.0.1";
+import { POOL, ensureCss, prefs, onKeys, deckSeg, weightedOrder, finishXp, showResults, gameHead, stat, deckShort, DECK_IDS } from "./play.js?v=2.0.1";
 
 export const title = "Blitz";
 const SECS = 60;
@@ -93,11 +94,15 @@ export async function render(el, ctx) {
       qEl.innerHTML = "";
       qEl.classList.remove("is-in"); void qEl.offsetWidth; qEl.classList.add("is-in");
       const head = h("div", { class: "g-q-head" },
-        h("span", { class: "eyebrow mb0" }, ex.type === "tf" ? "True or false?" : (d.ask || "Pick the answer")),
+        h("span", { class: "eyebrow mb0" }, ex.type === "tf" ? "True or false?" : d.lead ? "Read carefully" : (d.ask || "Pick the answer")),
         it && it.tier === 1 ? h("span", { class: "badge badge-t1", html: `${icon("star", { size: "sm" })}Most-asked` }) : null);
       qEl.append(head);
-      if (d.context) qEl.append(h("p", { class: "g-q-ctx" }, d.context));
-      qEl.append(h("p", { class: "g-q-text", id: "g-qt", "aria-live": "polite" }, ex.type === "tf" ? d.statement : ex.prompt));
+      const lead = !!(d.lead && d.ask && ex.type !== "tf");
+      const ctx = lead ? ex.prompt : d.context;
+      if (ctx) qEl.append(h("div", { class: "ex-q" }, h("span", { class: "ex-q-label" }, "Exam question"), h("p", { class: "ex-q-text" }, ctx)));
+      const qt = h("p", { class: "g-q-text" + (lead ? " ex-lead" : ""), id: "g-qt", "aria-live": "polite" });
+      if (lead) qt.innerHTML = taskHtml(d.ask); else qt.textContent = ex.type === "tf" ? d.statement : ex.prompt;
+      qEl.append(qt);
       const opts = h("div", { class: ex.type === "tf" ? "g-tf" : "g-mc", role: "group", "aria-labelledby": "g-qt" });
       if (ex.type === "tf") {
         for (const [v, lab, key] of [[true, "True", "T"], [false, "False", "F"]]) {

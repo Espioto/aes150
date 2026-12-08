@@ -172,3 +172,44 @@
 }
 @media (prefers-reduced-motion: reduce) { .ex.nudge { animation: none; } }
 html.reduce-motion .ex.nudge { animation: none; }
+
+/* ---- task line + exam-question box (clearer prompts) ---- */
+.ex-q { margin: 0 0 var(--s3); padding: var(--s2) var(--s3); border-left: 3px solid var(--border-strong); background: var(--surface-2); border-radius: 0 var(--r) var(--r) 0; }
+.ex-q-label { display: block; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); margin-bottom: 2px; }
+.ex-q-text { margin: 0; font-size: var(--fs-md); color: var(--text); line-height: 1.4; overflow-wrap: anywhere; }
+.ex-prompt.ex-lead, .g-q-text.ex-lead { color: var(--accent); }
+.ex-task { display: flex; gap: 8px; align-items: baseline; margin: calc(-1 * var(--s2)) 0 var(--s4); font-size: var(--fs-md); font-weight: 600; color: var(--accent); }
+.ex-task-arrow { flex: none; }
+.ex-neg { background: var(--bad-soft); color: var(--bad); padding: 0 .25em; border-radius: 4px; font-weight: 800; letter-spacing: .02em; }
+.ex-em { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+
+/* ---- drag-and-drop sort ---- */
+.ex-sort-dnd { display: flex; flex-direction: column; gap: var(--s3); }
+.sort-pile { display: flex; flex-wrap: wrap; gap: var(--s2); min-height: 56px; padding: var(--s2); border-radius: var(--r); border: 1px solid var(--border); background: var(--bg); }
+.sort-pile.is-over { border-color: var(--accent); background: var(--accent-soft); }
+.sort-pile-empty { display: none; margin: auto; font-size: var(--fs-sm); color: var(--text-2); }
+.sort-pile.is-empty .sort-pile-empty { display: block; }
+.sort-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.sort-boxes-many { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.sort-box { display: flex; flex-direction: column; min-height: 140px; border-radius: var(--r); border: 2px dashed var(--accent-line); background: var(--surface-2); transition: border-color .12s, background .12s; cursor: default; }
+.sort-box.can-drop { cursor: pointer; border-color: var(--accent); }
+.sort-box.is-over { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+.sort-box-h { display: flex; align-items: center; gap: var(--s2); padding: 8px 10px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: var(--fs-sm); }
+.sort-box-t { flex: 1; min-width: 0; }
+.sort-box-n { font-variant-numeric: tabular-nums; color: var(--text-2); font-weight: 500; }
+.sort-box .key { flex: none; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid var(--border-strong); font-size: var(--fs-xs); color: var(--text-2); }
+.sort-drop { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+.sort-card { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.sort-pile .sort-card { flex: 0 1 auto; max-width: 100%; }
+.sort-card { min-height: 0; padding: 8px 12px; }
+.sort-card.is-dragging { opacity: .35; }
+.sort-card .mark { margin-left: 0; font-size: var(--fs-xs); }
+.sort-ghost { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; margin: 0; cursor: grabbing; box-shadow: 0 10px 28px rgba(0,0,0,.55); border-color: var(--accent) !important; background: var(--surface-2); }
+.ex-sort-dnd.is-revealed .sort-card { cursor: default; opacity: 1; }
+@media (max-width: 520px) {
+  .sort-box { min-height: 110px; }
+  .ex-q-text { font-size: var(--fs-sm); }
+}
+.ex-sort-dnd.is-revealed .sort-pile, .ex-sort-dnd.is-revealed .ex-sort-hint { display: none; }
+.ex .sort-card .mark span { display: inline; white-space: normal; }
+.sort-card .mark { white-space: normal; }

@@ -8,10 +8,10 @@
 // Exercise = { type, grade:"recog"|"assist"|"recall", itemIds:[…], seed, prompt, data:{ ask, … }, secs }
 // Response shapes: mc/picmc {choice} · tf {value} · match {pairs:{leftKey:rightKey}} · sort {placed:[bucketIdx…]}
 //   order {order:[key…]} · cloze {fills:[text…]} · build {picked:[chipIdx…]} | {tokens:[tokenIdx…]} · typed/pictyped/list/outline {text}
-import { ITEMS } from "../../data/index.js?v=2.0.0";
-import * as J from "./judge.js?v=2.0.0";
-import { makeRng } from "./rng.js?v=2.0.0";
-import { isScorable } from "./scorable.js?v=2.0.0";
+import { ITEMS } from "../../data/index.js?v=2.0.1";
+import * as J from "./judge.js?v=2.0.1";
+import { makeRng } from "./rng.js?v=2.0.1";
+import { isScorable } from "./scorable.js?v=2.0.1";
 
 export const TYPES = ["mc", "tf", "match", "sort", "picmc", "order", "cloze", "build", "typed", "list", "outline", "pictyped"];
 export const GRADE = { mc: "recog", tf: "recog", match: "recog", sort: "recog", picmc: "recog", order: "assist", cloze: "assist", build: "assist", typed: "recall", list: "recall", outline: "recall", pictyped: "recall" };
@@ -204,16 +204,16 @@ const GEN = {
       if (item.parts.length >= 3 && nm.length >= 1) {
         const ins = r.sample(item.parts, 3).map(p => p[0]); const odd = nm[0];
         const opts = r.shuffle([...ins, odd]);
-        return { prompt: item.q, data: { ask: "Which of these is NOT one of them?", options: opts, answer: opts.indexOf(odd), form: "not" } };
+        return { prompt: item.q, data: { ask: "Three of these are correct answers. Which one is NOT?", lead: true, options: opts, answer: opts.indexOf(odd), form: "not" } };
       }
       if (nm.length < 3) return null;
       const right = r.pick(item.parts)[0]; const opts = r.shuffle([right, ...nm.slice(0, 3)]);
-      return { prompt: item.q, data: { ask: "Which of these is one of them?", options: opts, answer: opts.indexOf(right), form: "is" } };
+      return { prompt: item.q, data: { ask: "Only one of these is a correct answer. Which one?", lead: true, options: opts, answer: opts.indexOf(right), form: "is" } };
     }
     if (item.type === "long") {
       const right = r.pick(item.kp).t; const wrong = r.sample(item.distract, 3);
       const opts = r.shuffle([right, ...wrong]);
-      return { prompt: item.q, data: { ask: "Which of these is one of the right points?", options: opts, answer: opts.indexOf(right), form: "is" } };
+      return { prompt: item.q, data: { ask: "Only one of these is a correct point. Which one?", lead: true, options: opts, answer: opts.indexOf(right), form: "is" } };
     }
     return null;
   },
@@ -284,7 +284,7 @@ const GEN = {
       const yes = ins.length > 6 ? r.sample(ins, 6) : ins;
       const no = nm.slice(0, Math.max(2, Math.min(4, 9 - yes.length)));
       const cards = r.shuffle([...yes.map(t => ({ t, b: 0 })), ...no.map(t => ({ t, b: 1 }))]);
-      return { prompt: item.q, data: { ask: "Sort each card", mode: "member", buckets: ["Part of the answer", "Not part of it"], cards } };
+      return { prompt: item.q, data: { ask: "Drag each card into a box: is it part of the answer to this question?", lead: true, mode: "member", buckets: ["Part of the answer", "Not part of the answer"], cards } };
     }
     if (!item.group) return null;
     const L = r.fork("layout");
@@ -305,7 +305,7 @@ const GEN = {
     const buckets = uniqBy(chosen.map(o => o.group), g => g);
     if (buckets.length < 2 || chosen.length < 4) return null;
     const cards = L.shuffle(chosen.map(o => ({ t: ansText(o), b: buckets.indexOf(o.group), id: o.id })));
-    return { itemIds: chosen.map(o => o.id), prompt: "Which group does each belong to?", data: { ask: "Sort each card into its group (keys 1-" + buckets.length + ")", mode: "group", buckets, cards } };
+    return { itemIds: chosen.map(o => o.id), prompt: "Which group does each belong to?", data: { ask: "Drag each card into its group's box", mode: "group", buckets, cards } };
   },
   order(item, items, r, bank, opts) {
     let rows, answer, itemIds = [item.id], prompt;

@@ -3,11 +3,12 @@
 //   result = { items:[{ id, ok, slip, grade, fixes }], ms, gaveUp, response, graded, exercise }
 // Keyboard (§2.7): Enter = Check (when focus is not on an answer tile) · MC 1-4 · True/False T/F · match/sort/order/cloze per renderer.
 // The renderer marks right/wrong on its own elements after Check; the caller shows the feedback panel.
-import * as X from "../../engine/exgen.js?v=2.0.0";
-import { el, esc } from "./_util.js?v=2.0.0";
-import * as mc from "./mc.js?v=2.0.0"; import * as tf from "./tf.js?v=2.0.0"; import * as match from "./match.js?v=2.0.0"; import * as sort from "./sort.js?v=2.0.0";
-import * as order from "./order.js?v=2.0.0"; import * as cloze from "./cloze.js?v=2.0.0"; import * as build from "./build.js?v=2.0.0"; import * as typed from "./typed.js?v=2.0.0";
-import * as list from "./list.js?v=2.0.0"; import * as outline from "./outline.js?v=2.0.0"; import * as pic from "./pic.js?v=2.0.0";
+import * as X from "../../engine/exgen.js?v=2.0.1";
+import { el, esc, taskHtml } from "./_util.js?v=2.0.1";
+export { taskHtml };
+import * as mc from "./mc.js?v=2.0.1"; import * as tf from "./tf.js?v=2.0.1"; import * as match from "./match.js?v=2.0.1"; import * as sort from "./sort.js?v=2.0.1";
+import * as order from "./order.js?v=2.0.1"; import * as cloze from "./cloze.js?v=2.0.1"; import * as build from "./build.js?v=2.0.1"; import * as typed from "./typed.js?v=2.0.1";
+import * as list from "./list.js?v=2.0.1"; import * as outline from "./outline.js?v=2.0.1"; import * as pic from "./pic.js?v=2.0.1";
 
 const R = { mc, picmc: pic, tf, match, sort, order, cloze, build, typed, pictyped: pic, list, outline };
 export const NAMES = X.NAMES;
@@ -20,12 +21,15 @@ export function mount(host, exercise, opts = {}) {
   let locked = false, ready = false, timer = null;
   const wrap = el("section", { class: `ex ex-t-${ex.type}`, "data-type": ex.type, "aria-label": X.NAMES[ex.type] || "Exercise" });
   const head = el("div", { class: "ex-head" },
-    el("span", { class: "ex-kind" }, X.NAMES[ex.type] || ex.type),
-    ex.data.ask ? el("span", { class: "ex-ask" }, ex.data.ask) : null);
+    el("span", { class: "ex-kind" }, X.NAMES[ex.type] || ex.type));
   wrap.append(head);
-  if (ex.data.context) wrap.append(el("p", { class: "ex-context" }, ex.data.context));
-  const promptEl = el("h2", { class: "ex-prompt" + (ex.type === "tf" ? " ex-statement" : ""), id: `exq-${ex.seed}` }, ex.prompt);
+  const lead = !!(ex.data.lead && ex.data.ask && ex.prompt);
+  const ctx = lead ? ex.prompt : ex.data.context;
+  if (ctx) wrap.append(el("div", { class: "ex-q" }, el("span", { class: "ex-q-label" }, "Exam question"), el("p", { class: "ex-q-text" }, ctx)));
+  const promptEl = el("h2", { class: "ex-prompt" + (ex.type === "tf" ? " ex-statement" : "") + (lead ? " ex-lead" : ""), id: `exq-${ex.seed}` });
+  if (lead) promptEl.innerHTML = taskHtml(ex.data.ask); else promptEl.textContent = ex.prompt;
   wrap.append(promptEl);
+  if (!lead && ex.data.ask) wrap.append(el("p", { class: "ex-task" }, el("span", { class: "ex-task-arrow", "aria-hidden": "true" }, "→"), el("span", { html: taskHtml(ex.data.ask) })));
   const body = el("div", { class: "ex-body" });
   wrap.append(body);
   let timerBar = null;

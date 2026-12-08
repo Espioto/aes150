@@ -1,5 +1,5 @@
 // #/friends — friends, requests, add by username, share link, invite to a game. Owner: B1.  PLAN §2.2, §5.4
-import { esc, icon, toast, copyText, emptyState } from "../ui/components.js?v=2.0.0";
+import { esc, icon, toast, copyText, emptyState } from "../ui/components.js?v=2.0.1";
 
 export const title = "Friends";
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
@@ -12,7 +12,7 @@ export async function render(el) {
   const body = el.querySelector("#fr-body");
 
   let social, account, supa;
-  try { [social, account, supa] = await Promise.all([import("../net/social.js?v=2.0.0"), import("../net/account.js?v=2.0.0"), import("../net/supa.js?v=2.0.0")]); }
+  try { [social, account, supa] = await Promise.all([import("../net/social.js?v=2.0.1"), import("../net/account.js?v=2.0.1"), import("../net/supa.js?v=2.0.1")]); }
   catch { body.innerHTML = notice("Can't reach the server right now. Studying works offline."); return; }
 
   function notice(t, kind = "warn") { return `<div class="notice notice-${kind}" role="status">${icon(kind === "warn" ? "alert" : "info")}<div>${esc(t)}</div></div>`; }
@@ -25,7 +25,7 @@ export async function render(el) {
       if (!me) {
         body.innerHTML = emptyState({ icon: "users", title: "Pick a username first", text: "Friends find each other by username. No password, no email.",
           action: `<button class="btn btn-primary" type="button" id="fr-pick">Pick a username</button>` });
-        body.querySelector("#fr-pick").onclick = async () => (await import("../ui/modals.js?v=2.0.0")).openOnboarding();
+        body.querySelector("#fr-pick").onclick = async () => (await import("../ui/modals.js?v=2.0.1")).openOnboarding();
         return;
       }
       list = await social.friends();
@@ -103,7 +103,7 @@ export async function render(el) {
     lastReq = key;
   });
   const unsub = account.on("change", () => load());
-  import("../ui/inbox-banner.js?v=2.0.0").then(m => m.start()).catch(() => {});   // game invites (M1)
+  import("../ui/inbox-banner.js?v=2.0.1").then(m => m.start()).catch(() => {});   // game invites (M1)
   await load();
   return () => { alive = false; stopInbox(); unsub(); };
 }
