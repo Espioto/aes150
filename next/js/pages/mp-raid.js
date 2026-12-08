@@ -6,15 +6,15 @@
 //       state {hp, he, co, t, d:{sid:dealt}, ap:{sid:lastSeq}, x:[sid, dmg, doubled]|[sid, 0]}   host, ≤ 4/s
 //       sync {g:"raid", ph, h, r, mhp, mhe, …state}  host, every 5 s · end {win, why, d, hp, he}
 // Every client buffers hit/miss events it hears; a new host (handoff) re-applies the ones the last state hadn't counted.
-import { buildRound } from "../engine/select.js?v=2.0.1";
-import * as X from "../engine/exgen.js?v=2.0.1";
-import { hashSeed } from "../engine/rng.js?v=2.0.1";
-import { BY_ID } from "../../data/index.js?v=2.0.1";
-import { mount } from "../ui/exercises/index.js?v=2.0.1";
-import { showResult } from "../ui/feedback-panel.js?v=2.0.1";
-import * as store from "../store.js?v=2.0.1";
-import { esc, icon, announce, fmtClock } from "../ui/components.js?v=2.0.1";
-import { heartSvg, standingsHtml, REACTIONS, testHooks } from "./room.js?v=2.0.1";
+import { buildRound } from "../engine/select.js?v=2.0.2";
+import * as X from "../engine/exgen.js?v=2.0.2";
+import { hashSeed } from "../engine/rng.js?v=2.0.2";
+import { BY_ID } from "../../data/index.js?v=2.0.2";
+import { mount } from "../ui/exercises/index.js?v=2.0.2";
+import { showResult } from "../ui/feedback-panel.js?v=2.0.2";
+import * as store from "../store.js?v=2.0.2";
+import { esc, icon, announce, fmtClock } from "../ui/components.js?v=2.0.2";
+import { heartSvg, standingsHtml, REACTIONS, testHooks } from "./room.js?v=2.0.2";
 
 export const HP_PER = 12, DUR_MS = 6 * 60e3, COUNTDOWN_MS = 3000, STATE_MIN_MS = 250, SYNC_MS = 5000, COMBO_N = 5;
 const DMG = { recog: 1, assist: 2, recall: 3 };

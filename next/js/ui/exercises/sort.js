@@ -1,7 +1,7 @@
 // Sort: drag each card into a box (mouse or touch). Also: tap a card, then tap a box — or press 1-4 with a card focused
 // (0 / Backspace puts it back in the pile). Cards can be moved between boxes until Check. After Check, every card in
 // the right box turns green and every card in the wrong box turns red, labelled with the box it belongs in.
-import { el, markEl, roving } from "./_util.js?v=2.0.1";
+import { el, markEl, roving } from "./_util.js?v=2.0.2";
 
 export function render({ root, ex, setReady, focusCheck }) {
   const d = ex.data;
@@ -25,7 +25,7 @@ export function render({ root, ex, setReady, focusCheck }) {
   const boxesEl = el("div", { class: "sort-boxes" + (d.buckets.length > 2 ? " sort-boxes-many" : "") }, ...boxes.map(b => b.box));
 
   const cards = d.cards.map((c, i) => {
-    const n = el("button", { class: "tile sort-card", type: "button", "data-i": String(i) }, el("span", { class: "tile-t" }, c.t));
+    const n = el("button", { class: "tile sort-card", type: "button", "data-i": String(i), title: c.t }, el("span", { class: "tile-t" }, c.t));
     n.addEventListener("click", () => { if (locked || n.dataset.dragged) return; sel = sel === i ? null : i; paint(); });
     n.addEventListener("pointerdown", e => startDrag(e, i));
     return n;
@@ -40,48 +40,63 @@ export function render({ root, ex, setReady, focusCheck }) {
   root.append(wrap);
   const nav = roving(() => cards.filter(c => !c.disabled), { cols: 1 });
 
-  /* ---------- drag with pointer events (mouse, pen and touch) ---------- */
+  /* ---------- drag with pointer events (mouse, pen and touch) ----------
+     Listeners live on window for the whole drag, and every way a drag can end (pointerup, pointercancel, lost capture,
+     a mouse that is no longer pressed, window blur, a new drag starting) runs the same cleanup, so a ghost card can
+     never be left stuck on screen. */
   let drag = null;
   function startDrag(e, i) {
     if (locked || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (drag) finishDrag(null);                      // never let two drags overlap
     const n = cards[i];
-    drag = { i, id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, ghost: null, over: null, dx: 0, dy: 0 };
+    drag = { i, id: e.pointerId, type: e.pointerType, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, ghost: null, over: null, dx: 0, dy: 0 };
     try { n.setPointerCapture(e.pointerId); } catch {}
-    n.addEventListener("pointermove", moveDrag);
-    n.addEventListener("pointerup", endDrag);
-    n.addEventListener("pointercancel", endDrag);
+    addEventListener("pointermove", moveDrag, { passive: false });
+    addEventListener("pointerup", upDrag);
+    addEventListener("pointercancel", cancelDrag);
+    n.addEventListener("lostpointercapture", lostDrag);
+    addEventListener("blur", cancelDrag);
   }
   function moveDrag(e) {
     if (!drag || e.pointerId !== drag.id) return;
+    if (drag.type === "mouse" && e.buttons === 0) { finishDrag(drag.on ? e : null); return; }   // released outside our view
     const n = cards[drag.i];
+    drag.x = e.clientX; drag.y = e.clientY;
     if (!drag.on) {
       if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
       drag.on = true;
       const r = n.getBoundingClientRect();
-      drag.dx = drag.x0 - r.left; drag.dy = drag.y0 - r.top;
+      const w = Math.min(r.width, 260);
+      drag.dx = Math.min(drag.x0 - r.left, w - 16); drag.dy = drag.y0 - r.top;
       drag.ghost = n.cloneNode(true);
-      drag.ghost.classList.add("sort-ghost"); drag.ghost.setAttribute("aria-hidden", "true");
-      drag.ghost.style.width = r.width + "px";
+      drag.ghost.className = "tile sort-card sort-ghost"; drag.ghost.setAttribute("aria-hidden", "true"); drag.ghost.removeAttribute("aria-pressed");
+      drag.ghost.style.width = w + "px";
       document.body.append(drag.ghost);
       n.classList.add("is-dragging"); wrap.classList.add("is-dragging");
     }
     e.preventDefault();
-    // auto-scroll near the top/bottom edge so boxes below the fold can be reached on phones
     const edge = 70; if (e.clientY > innerHeight - edge) scrollBy(0, 14); else if (e.clientY < edge) scrollBy(0, -14);
     drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px) rotate(-2deg)`;
     const over = targetAt(e.clientX, e.clientY);
     if (over !== drag.over) { if (drag.over) drag.over.classList.remove("is-over"); drag.over = over; if (over) over.classList.add("is-over"); }
   }
-  function endDrag(e) {
-    if (!drag || (e && e.pointerId !== drag.id)) return;
-    const d0 = drag; drag = null;
+  function upDrag(e) { if (drag && e.pointerId === drag.id) finishDrag(e); }
+  function cancelDrag() { if (drag) finishDrag(null); }
+  function lostDrag() { if (drag) finishDrag(drag.on ? { clientX: drag.x, clientY: drag.y } : null); }
+  function finishDrag(e) {
+    const d0 = drag; drag = null; if (!d0) return;
     const n = cards[d0.i];
-    n.removeEventListener("pointermove", moveDrag); n.removeEventListener("pointerup", endDrag); n.removeEventListener("pointercancel", endDrag);
+    removeEventListener("pointermove", moveDrag, { passive: false });
+    removeEventListener("pointerup", upDrag); removeEventListener("pointercancel", cancelDrag); removeEventListener("blur", cancelDrag);
+    n.removeEventListener("lostpointercapture", lostDrag);
+    try { n.releasePointerCapture(d0.id); } catch {}
+    if (d0.ghost) d0.ghost.remove();
+    document.querySelectorAll(".sort-ghost").forEach(g => g.remove());
+    n.classList.remove("is-dragging"); wrap.classList.remove("is-dragging");
+    if (d0.over) d0.over.classList.remove("is-over");
     if (!d0.on) return;                              // a plain tap: the click handler selects the card
     n.dataset.dragged = "1"; setTimeout(() => { delete n.dataset.dragged; }, 50);
-    d0.ghost.remove(); n.classList.remove("is-dragging"); wrap.classList.remove("is-dragging");
-    if (d0.over) d0.over.classList.remove("is-over");
-    const t = e && e.type === "pointerup" ? targetAt(e.clientX, e.clientY) : null;
+    const t = e ? targetAt(e.clientX, e.clientY) : null;
     if (t) place(d0.i, t.dataset.box === "pile" ? null : +t.dataset.box, true);
   }
   function targetAt(x, y) {
@@ -132,6 +147,7 @@ export function render({ root, ex, setReady, focusCheck }) {
     },
     response: () => ({ placed: placed.slice() }),
     reveal() {
+      if (drag) finishDrag(null);
       locked = true; sel = null;
       cards.forEach((c, i) => {
         c.disabled = true; c.classList.remove("sel");

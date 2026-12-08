@@ -1,6 +1,6 @@
 // Cloze with a word bank: click a word to put it in the active blank; click a filled blank to empty it.
 // Keyboard: Tab to the bank words, Enter/Space places; number keys 1-9 also place bank word n.
-import { el, markEl, picture } from "./_util.js?v=2.0.1";
+import { el, markEl, picture } from "./_util.js?v=2.0.2";
 export function render({ root, ex, setReady, focusCheck }) {
   const d = ex.data;
   const fills = d.blanks.map(() => null);       // bank index per blank
