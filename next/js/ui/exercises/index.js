@@ -3,11 +3,11 @@
 //   result = { items:[{ id, ok, slip, grade, fixes }], ms, gaveUp, response, graded, exercise }
 // Keyboard (§2.7): Enter = Check (when focus is not on an answer tile) · MC 1-4 · True/False T/F · match/sort/order/cloze per renderer.
 // The renderer marks right/wrong on its own elements after Check; the caller shows the feedback panel.
-import * as X from "../../engine/exgen.js?v=2.0.0-dev.3";
-import { el, esc } from "./_util.js?v=2.0.0-dev.3";
-import * as mc from "./mc.js?v=2.0.0-dev.3"; import * as tf from "./tf.js?v=2.0.0-dev.3"; import * as match from "./match.js?v=2.0.0-dev.3"; import * as sort from "./sort.js?v=2.0.0-dev.3";
-import * as order from "./order.js?v=2.0.0-dev.3"; import * as cloze from "./cloze.js?v=2.0.0-dev.3"; import * as build from "./build.js?v=2.0.0-dev.3"; import * as typed from "./typed.js?v=2.0.0-dev.3";
-import * as list from "./list.js?v=2.0.0-dev.3"; import * as outline from "./outline.js?v=2.0.0-dev.3"; import * as pic from "./pic.js?v=2.0.0-dev.3";
+import * as X from "../../engine/exgen.js?v=2.0.0";
+import { el, esc } from "./_util.js?v=2.0.0";
+import * as mc from "./mc.js?v=2.0.0"; import * as tf from "./tf.js?v=2.0.0"; import * as match from "./match.js?v=2.0.0"; import * as sort from "./sort.js?v=2.0.0";
+import * as order from "./order.js?v=2.0.0"; import * as cloze from "./cloze.js?v=2.0.0"; import * as build from "./build.js?v=2.0.0"; import * as typed from "./typed.js?v=2.0.0";
+import * as list from "./list.js?v=2.0.0"; import * as outline from "./outline.js?v=2.0.0"; import * as pic from "./pic.js?v=2.0.0";
 
 const R = { mc, picmc: pic, tf, match, sort, order, cloze, build, typed, pictyped: pic, list, outline };
 export const NAMES = X.NAMES;
