@@ -1,17 +1,18 @@
 // #/mock — Mock exam in the Fall 2024 layout (PLAN §4.7): 15 MC (2 pts) · essay A choose 1 of 2 (25) · essay B choose 1 of 2 (25)
 // · 20 fill-ins (3 pts) · 5 extra credit (1 pt). Timer 50 / 60 / 110 min. Review lists every question with sources, flags, Disagree?. Owner: F1.
-import { ITEMS, BY_ID, DECKS } from "../../data/index.js";
-import * as store from "../store.js";
-import { esc, icon, shuffle, mulberry, fmtClock, toast, announce, flagBadge, sourceLine, wireFlagBadges, emptyState, deckTag, plural } from "../ui/components.js";
-import { openModal, openDisagree } from "../ui/modals.js";
-import { loadEssays } from "./essay.js";
+import { ITEMS, BY_ID, DECKS } from "../../data/index.js?v=2.0.0-dev.1";
+import * as store from "../store.js?v=2.0.0-dev.1";
+import { isScorable } from "../engine/scorable.js?v=2.0.0-dev.1";
+import { esc, icon, shuffle, mulberry, fmtClock, toast, announce, flagBadge, sourceLine, wireFlagBadges, emptyState, deckTag, plural } from "../ui/components.js?v=2.0.0-dev.1";
+import { openModal, openDisagree } from "../ui/modals.js?v=2.0.0-dev.1";
+import { loadEssays } from "./essay.js?v=2.0.0-dev.1";
 
 export const title = "Mock exam";
 const KEY = "mock";
 const SPREAD = { D13: .35, D14: .14, D8: .12, D10: .11, D9: .10, D7: .09, D11: .04, D12: .05 };
 const W = { 1: 8, 2: 5, 3: 3, 4: 1 };
 const PTS = { mc: 2, fill: 3, ec: 1, essay: 25 };
-const ok = it => it && !it.noScore && !it.displayOnly && it.a;
+const ok = isScorable;   // noscore / displayOnly / answerless items are never drawn or scored
 const ASIAN_RE = /chan|hostil|chinese|japan|korea|filip|india|hawai|asian|coloni/i;
 
 /* ---------- drawing questions ---------- */
@@ -68,7 +69,7 @@ async function draw(minutes) {
 
 /* ---------- grading ---------- */
 async function gradeAll(S) {
-  let J = null; try { J = await import("../engine/judge.js"); } catch {}
+  let J = null; try { J = await import("../engine/judge.js?v=2.0.0-dev.1"); } catch {}
   const judge = (it, input) => {
     if (!String(input || "").trim()) return { ok: false, slip: false, fixes: [] };
     if (J && J.judge) { try { return J.judge(it, input); } catch (e) { console.warn(e); } }
@@ -78,7 +79,9 @@ async function gradeAll(S) {
   const R = { mc: [], fill: [], ec: [] };
   S.mc.forEach((q, i) => { const it = BY_ID[q.id]; const pick = S.ans.mc[i]; R.mc.push({ ok: pick != null && q.opts[pick] === it.a, pts: pick != null && q.opts[pick] === it.a ? PTS.mc : 0 }); });
   for (const k of ["fill", "ec"]) S[k].forEach((q, i) => {
-    const it = BY_ID[q.id]; const r = judge(it, S.ans[k][i]);
+    const it = BY_ID[q.id];
+    if (!ok(it)) { R[k].push({ ok: false, slip: false, fixes: [], pts: 0, skip: true }); return; }   // e.g. an exam resumed from before an item became noscore
+    const r = judge(it, S.ans[k][i]);
     const pts = r.ok ? (r.slip ? PTS[k] - (k === "fill" ? 1 : 0) : PTS[k]) : 0;
     R[k].push({ ok: !!r.ok, slip: !!r.slip, fixes: r.fixes || [], pts });
   });
@@ -91,7 +94,7 @@ function essayPts(S) {
 function total(S) {
   const R = S.result; if (!R) return { got: 0, max: 0 };
   const sec = { mc: R.mc.reduce((s, r) => s + r.pts, 0), fill: R.fill.reduce((s, r) => s + r.pts, 0), ec: R.ec.reduce((s, r) => s + r.pts, 0), essay: essayPts(S).reduce((a, b) => a + b, 0) };
-  const max = S.mc.length * PTS.mc + S.fill.length * PTS.fill + S.blocks.length * PTS.essay;
+  const max = S.mc.length * PTS.mc + R.fill.filter(r => !r.skip).length * PTS.fill + S.blocks.length * PTS.essay;
   return { ...sec, got: sec.mc + sec.fill + sec.essay + sec.ec, max };
 }
 
@@ -203,7 +206,7 @@ async function submit(S, auto) {
   S.phase = "done"; S.submittedAt = Date.now(); S.auto = !!auto;
   // answers count toward progress (MC = recognition, fill-ins = recall)
   S.mc.forEach((q, i) => { if (S.ans.mc[i] != null) store.record(q.id, { ok: S.result.mc[i].ok, grade: "recog", type: "mc", source: "mock" }); });
-  for (const k of ["fill", "ec"]) S[k].forEach((q, i) => { if (String(S.ans[k][i] || "").trim()) store.record(q.id, { ok: S.result[k][i].ok, slip: S.result[k][i].slip, grade: "recall", type: "typed", source: "mock" }); });
+  for (const k of ["fill", "ec"]) S[k].forEach((q, i) => { if (!S.result[k][i].skip && String(S.ans[k][i] || "").trim()) store.record(q.id, { ok: S.result[k][i].ok, slip: S.result[k][i].slip, grade: "recall", type: "typed", source: "mock" }); });
   store.addXp(20, "mock");
   store.data(KEY, S);
   return S;

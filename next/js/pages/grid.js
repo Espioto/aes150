@@ -1,12 +1,13 @@
 // #/grid — Group Grid: for every group, know who / from / push / pull / settled / jobs / stereotype / hostility / exclusion (CONTENT §6). Owner: F1.
-import { ITEMS, BY_ID } from "../../data/index.js";
-import { esc, icon, emptyState, deckTag } from "../ui/components.js";
+import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.0-dev.1";
+import { esc, icon, emptyState, deckTag } from "../ui/components.js?v=2.0.0-dev.1";
 
 export const title = "Group Grid";
 const DEFAULT_FACETS = ["who", "from", "push", "pull", "settled", "jobs", "stereotype", "hostility", "exclusion"];
 const LABEL = { who: "Who came", from: "From", push: "Push", pull: "Pull", settled: "Settled", jobs: "Jobs", stereotype: "Stereotype / “peril”", hostility: "Hostility", exclusion: "Exclusion",
   contact: "Contact", monarchy: "Monarchy", overthrow: "Overthrow", annexation: "Annexation", statehood: "Statehood", religion: "Religion" };
-const label = f => LABEL[f] || (f.charAt(0).toUpperCase() + f.slice(1));
+let LABELS = LABEL;                       // data/groups.js FACET_LABELS wins when present
+const label = f => LABELS[f] || (f.charAt(0).toUpperCase() + f.slice(1));
 const V = { view: "table", group: "", quiz: false };
 
 function normCell(v) {
@@ -29,12 +30,15 @@ function fromItems() {            // fallback until data/groups.js lands: items 
 export async function render(el) {
   let groups = [], facets = DEFAULT_FACETS, fallback = false;
   try {
-    const m = await import("../../data/groups.js");
+    const m = await import("../../data/groups.js?v=2.0.0-dev.1");
     groups = m.GROUPS || (Array.isArray(m.default) ? m.default : (m.default && m.default.GROUPS)) || [];
     facets = m.FACETS || (m.default && m.default.FACETS) || DEFAULT_FACETS;
+    const fl = m.FACET_LABELS || (m.default && m.default.FACET_LABELS); if (fl) LABELS = { ...LABEL, ...fl };
   } catch {}
   if (!groups.length) { groups = fromItems(); fallback = true; }
   groups = groups.map(g => ({ ...g, cells: Object.fromEntries(Object.entries(g.cells || {}).map(([k, v]) => [k, normCell(v)])) }));
+  // each group's own column list: its `facets` (e.g. Hawaiians: contact … statehood) or the shared FACETS, plus any extra cell keys
+  const facetsOf = g => { const base = Array.isArray(g.facets) && g.facets.length ? g.facets : facets; return [...base, ...Object.keys(g.cells).filter(f => !base.includes(f))]; };
   if (!V.group || !groups.find(g => g.id === V.group)) V.group = groups[0] ? groups[0].id : "";
 
   el.innerHTML = `
@@ -63,16 +67,25 @@ export async function render(el) {
 
   function draw() {
     if (V.view === "table") {
-      const cols = facets.filter(f => groups.some(g => g.cells[f] && g.cells[f].length));
-      body.innerHTML = `<div class="matrix-wrap" tabindex="0" role="region" aria-label="Group Grid table (scrolls sideways)">
+      // one table per column set: the immigrant groups share FACETS; groups with their own facets (Hawaiians) get their own table
+      const sets = [];
+      for (const g of groups) { const fs = facetsOf(g), k = fs.join("|"); let s = sets.find(x => x.k === k); if (!s) sets.push(s = { k, fs, gs: [] }); s.gs.push(g); }
+      const table = (s, n) => {
+        const cols = s.fs.filter(f => s.gs.some(g => g.cells[f] && g.cells[f].length));
+        const own = s.k !== facets.join("|") && sets.length > 1;
+        const name = own ? s.gs.map(g => g.name).join(", ") : "Group Grid";
+        const note = own ? s.gs.map(g => g.note).filter(Boolean).join(" ") : "";
+        return `${own ? `<h2 class="mt5 mb2" id="gt${n}">${esc(name)}</h2>${note ? `<p class="muted small">${esc(note)}</p>` : ""}` : ""}
+        <div class="matrix-wrap" tabindex="0" role="region" aria-label="${esc(name)} table (scrolls sideways)">
         <table class="matrix"><thead><tr><th scope="col">Group</th>${cols.map(f => `<th scope="col">${esc(label(f))}</th>`).join("")}</tr></thead>
-        <tbody>${groups.map(g => `<tr><th scope="row">${esc(g.name)}</th>${cols.map(f => `<td>${cellHtml(g.cells[f], keyOf(g, f))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-        <p class="faint small mt2">Scroll sideways for more columns. Tap an underlined fact to open its question.</p>`;
+        <tbody>${s.gs.map(g => `<tr><th scope="row">${esc(g.name)}</th>${cols.map(f => `<td>${cellHtml(g.cells[f], keyOf(g, f))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      };
+      body.innerHTML = sets.map(table).join("") + `<p class="faint small mt2">Scroll sideways for more columns. Tap an underlined fact to open its question.</p>`;
     } else {
       const g = groups.find(x => x.id === V.group) || groups[0];
-      const fs = [...facets.filter(f => g.cells[f]), ...Object.keys(g.cells).filter(f => !facets.includes(f))];
+      const fs = facetsOf(g).filter(f => g.cells[f] && g.cells[f].length);
       body.innerHTML = `<div class="row mb4" role="group" aria-label="Group">${groups.map(x => `<button type="button" class="chip" data-group="${esc(x.id)}" aria-pressed="${x.id === g.id}">${esc(x.name)}</button>`).join("")}</div>
-        <section class="card group-card" aria-labelledby="gh"><div class="spread mb2"><h2 id="gh" class="mb0">${esc(g.name)}</h2>${g.deck ? deckTag(g.deck) : ""}</div>
+        <section class="card group-card" aria-labelledby="gh"><div class="spread mb2"><h2 id="gh" class="mb0">${esc(g.name)}</h2>${g.deck ? deckTag(g.deck) : ""}</div>${g.note ? `<p class="muted small">${esc(g.note)}</p>` : ""}
         ${fs.map(f => `<div class="facet"><b>${esc(label(f))}</b><div>${cellHtml(g.cells[f], keyOf(g, f))}</div></div>`).join("")}</section>`;
     }
   }

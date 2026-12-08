@@ -8,9 +8,10 @@
 // Exercise = { type, grade:"recog"|"assist"|"recall", itemIds:[…], seed, prompt, data:{ ask, … }, secs }
 // Response shapes: mc/picmc {choice} · tf {value} · match {pairs:{leftKey:rightKey}} · sort {placed:[bucketIdx…]}
 //   order {order:[key…]} · cloze {fills:[text…]} · build {picked:[chipIdx…]} | {tokens:[tokenIdx…]} · typed/pictyped/list/outline {text}
-import { ITEMS } from "../../data/index.js";
-import * as J from "./judge.js";
-import { makeRng } from "./rng.js";
+import { ITEMS } from "../../data/index.js?v=2.0.0-dev.1";
+import * as J from "./judge.js?v=2.0.0-dev.1";
+import { makeRng } from "./rng.js?v=2.0.0-dev.1";
+import { isScorable } from "./scorable.js?v=2.0.0-dev.1";
 
 export const TYPES = ["mc", "tf", "match", "sort", "picmc", "order", "cloze", "build", "typed", "list", "outline", "pictyped"];
 export const GRADE = { mc: "recog", tf: "recog", match: "recog", sort: "recog", picmc: "recog", order: "assist", cloze: "assist", build: "assist", typed: "recall", list: "recall", outline: "recall", pictyped: "recall" };
@@ -24,7 +25,7 @@ const SECS = { mc: 20, tf: 15, picmc: 20, match: 45, sort: 45, order: 45, cloze:
 export function levelOf(type, item) { if (type === "match" && item && item.type === "long") return 1; return LEVEL[GRADE[type]]; }
 
 // ---------------------------------------------------------------- helpers
-export const scorable = i => !!(i && !i.noScore && !i.displayOnly && i.a);
+export const scorable = isScorable;          // shared rule (engine/scorable.js): noscore / noScore / displayOnly / no answer → never scored
 const nrm = J.norm;
 const uniqBy = (arr, f) => { const s = new Set(), out = []; for (const x of arr) { const k = f(x); if (!k || s.has(k)) continue; s.add(k); out.push(x); } return out; };
 export const ansText = i => (i.type === "list" || i.type === "long") ? String(i.a) : J.shortAns(i);

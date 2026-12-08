@@ -1,9 +1,9 @@
 // js/router.js — hash router (PLAN §2.2 router rules). Owner: F1.
 // Rules: hash routes · clicking a link to the current hash re-renders · unknown routes → Home ·
 // focus moves to the page <h1> · scroll resets to top · pages are lazy-imported; a failed import shows "Coming soon".
-import { FLAGS, SUPABASE_URL } from "./config.js";
-import { setTitle, setActive, NAV } from "./ui/shell.js";
-import { comingSoon, esc, icon, closePopover } from "./ui/components.js";
+import { FLAGS, SUPABASE_URL } from "./config.js?v=2.0.0-dev.1";
+import { setTitle, setActive, NAV } from "./ui/shell.js?v=2.0.0-dev.1";
+import { comingSoon, esc, icon, closePopover } from "./ui/components.js?v=2.0.0-dev.1";
 
 export const ROUTES = {
   home: { file: "home", title: "Home" },
@@ -31,7 +31,7 @@ export const ROUTES = {
 const mods = new Map();
 async function load(file) {
   if (mods.has(file)) return mods.get(file);
-  const p = import(`./pages/${file}.js`);
+  const p = import(`./pages/${file}.js?v=2.0.0-dev.1`);
   mods.set(file, p);
   p.catch(() => mods.delete(file));
   return p;
@@ -90,8 +90,15 @@ export async function render() {
   focusH1(page);
 }
 
+// Page focus hook: a page that wants focus somewhere other than its <h1> (Learn's answer box, a game's first tile) either
+// marks that element with [data-autofocus] or simply focuses one of its own controls during render(); the router then
+// leaves focus there. Otherwise focus moves to the page <h1> (PLAN §2.2).
 function focusH1(page) {
   if (document.querySelector(".modal-backdrop")) return;     // don't steal focus from an open modal
+  const want = page.querySelector("[data-autofocus]");
+  if (want) { try { want.focus({ preventScroll: true }); } catch { want.focus(); } if (document.activeElement === want) return; }
+  const a = document.activeElement;
+  if (a && a !== page && page.contains(a) && !/^H[1-6]$/.test(a.tagName)) return;     // a control the page focused itself
   const h1 = page.querySelector("h1");
   const target = h1 || page;
   if (h1 && !h1.hasAttribute("tabindex")) h1.setAttribute("tabindex", "-1");

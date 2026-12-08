@@ -1,5 +1,5 @@
 // Sort: pick a card, then its bucket (click the bucket, or press 1-4). Cards can be moved again until Check.
-import { el, markEl, roving } from "./_util.js";
+import { el, markEl, roving } from "./_util.js?v=2.0.0-dev.1";
 export function render({ root, ex, setReady, focusCheck }) {
   const d = ex.data;
   const placed = d.cards.map(() => null);

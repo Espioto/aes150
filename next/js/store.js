@@ -26,8 +26,9 @@
 //   reset()   wipes progress, XP, days, bests, data, questioned; keeps settings
 //   on("change" | "xp" | "settings", fn) → unsubscribe()
 //   _setClock(fn) / _reload()  test hooks
-import { LS_KEY, OLD_LS_KEYS } from "./config.js";
-import { ITEMS } from "../data/index.js";
+import { LS_KEY, OLD_LS_KEYS } from "./config.js?v=2.0.0-dev.1";
+import { ITEMS } from "../data/index.js?v=2.0.0-dev.1";
+import { isScorable } from "./engine/scorable.js?v=2.0.0-dev.1";
 
 const MIN = 60e3, HR = 60 * MIN, DAY = 24 * HR;
 export const STAGE_DUE = [0, 3 * MIN, 15 * MIN, 2 * HR, 1 * DAY, 3 * DAY];  // next due after a correct answer at stage n
@@ -192,7 +193,7 @@ export const STATUS_LABEL = { new: "New", learning: "Learning", almost: "Almost"
 
 /* ---------- stats ---------- */
 // same rule as engine/exgen.js scorable(): display-only items (e.g. the residential-school film) don't count
-export const scorable = it => !!(it && !it.noScore && !it.displayOnly && it.a);
+export const scorable = isScorable;
 export function stats(t = now()) {
   const out = { mastered: 0, seen: 0, total: 0, pct: 0, ready: 0, due: 0, fresh: 0, learning: 0, almost: 0, struggling: 0, top: { mastered: 0, total: 0 }, byDeck: {} };
   let wSum = 0, wGot = 0;

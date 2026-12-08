@@ -1,7 +1,7 @@
 // #/top — Most-asked questions, sorted by times asked (one row per question cluster). Owner: F1.
-import { ITEMS, BY_ID, DECKS } from "../../data/index.js";
-import * as store from "../store.js";
-import { esc, icon, deckTag, statusBadge, flagBadge, wireFlagBadges, emptyState, plural, askedList } from "../ui/components.js";
+import { ITEMS, BY_ID, DECKS } from "../../data/index.js?v=2.0.0-dev.1";
+import * as store from "../store.js?v=2.0.0-dev.1";
+import { esc, icon, deckTag, statusBadge, flagBadge, wireFlagBadges, emptyState, plural, askedList } from "../ui/components.js?v=2.0.0-dev.1";
 
 export const title = "Most-asked questions";
 const F = { deck: "", hide: false, open: false };

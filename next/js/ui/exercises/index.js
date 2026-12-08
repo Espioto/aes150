@@ -3,11 +3,11 @@
 //   result = { items:[{ id, ok, slip, grade, fixes }], ms, gaveUp, response, graded, exercise }
 // Keyboard (§2.7): Enter = Check (when focus is not on an answer tile) · MC 1-4 · True/False T/F · match/sort/order/cloze per renderer.
 // The renderer marks right/wrong on its own elements after Check; the caller shows the feedback panel.
-import * as X from "../../engine/exgen.js";
-import { el, esc } from "./_util.js";
-import * as mc from "./mc.js"; import * as tf from "./tf.js"; import * as match from "./match.js"; import * as sort from "./sort.js";
-import * as order from "./order.js"; import * as cloze from "./cloze.js"; import * as build from "./build.js"; import * as typed from "./typed.js";
-import * as list from "./list.js"; import * as outline from "./outline.js"; import * as pic from "./pic.js";
+import * as X from "../../engine/exgen.js?v=2.0.0-dev.1";
+import { el, esc } from "./_util.js?v=2.0.0-dev.1";
+import * as mc from "./mc.js?v=2.0.0-dev.1"; import * as tf from "./tf.js?v=2.0.0-dev.1"; import * as match from "./match.js?v=2.0.0-dev.1"; import * as sort from "./sort.js?v=2.0.0-dev.1";
+import * as order from "./order.js?v=2.0.0-dev.1"; import * as cloze from "./cloze.js?v=2.0.0-dev.1"; import * as build from "./build.js?v=2.0.0-dev.1"; import * as typed from "./typed.js?v=2.0.0-dev.1";
+import * as list from "./list.js?v=2.0.0-dev.1"; import * as outline from "./outline.js?v=2.0.0-dev.1"; import * as pic from "./pic.js?v=2.0.0-dev.1";
 
 const R = { mc, picmc: pic, tf, match, sort, order, cloze, build, typed, pictyped: pic, list, outline };
 export const NAMES = X.NAMES;
@@ -96,9 +96,10 @@ export function mount(host, exercise, opts = {}) {
     }, 100);
   }
   const focusEx = () => { if (!locked) api.focus ? api.focus() : wrap.focus(); };
-  setTimeout(focusEx, 0);
-  // the router moves focus to the page <h1> after a page renders — take it back for the answer area
-  setTimeout(() => { const a = document.activeElement; if (!a || a === document.body || a.tagName === "H1") focusEx(); }, 120);
+  // focus the answer area now (the router leaves focus alone when the page already focused one of its own controls —
+  // see router.js focusPage), and once more after the current task in case we were mounted before being attached
+  if (wrap.isConnected) focusEx();
+  setTimeout(() => { if (!wrap.contains(document.activeElement)) { const a = document.activeElement; if (!a || a === document.body || a.tagName === "H1" || !a.isConnected) focusEx(); } }, 0);
   return {
     el: wrap, check, giveUp,
     destroy() { locked = true; if (timer) clearInterval(timer); document.removeEventListener("keydown", onKey, true); try { api.destroy && api.destroy(); } catch {} wrap.remove(); },

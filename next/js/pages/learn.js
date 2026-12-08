@@ -1,14 +1,14 @@
 // Learn page (PLAN §4.4): setup → round → results. Routes: #/learn (setup), #/learn/run (start with saved settings),
 // #/learn?ids=a,b (practice these), ?focus=mistakes|likely|new|flagged|smart, ?deck=D8 (prefill setup).
-import * as store from "../store.js";
-import { ITEMS, BY_ID, DECKS, askedLabel } from "../../data/index.js";
-import { buildRound, retryFor, poolFor, FOCI, MIXES } from "../engine/select.js";
-import { makeRng } from "../engine/rng.js";
-import * as J from "../engine/judge.js";
-import * as X from "../engine/exgen.js";
-import { mount } from "../ui/exercises/index.js";
-import { showResult } from "../ui/feedback-panel.js";
-import { el, esc, svg } from "../ui/exercises/_util.js";
+import * as store from "../store.js?v=2.0.0-dev.1";
+import { ITEMS, BY_ID, DECKS, askedLabel } from "../../data/index.js?v=2.0.0-dev.1";
+import { buildRound, retryFor, poolFor, FOCI, MIXES, isScorable } from "../engine/select.js?v=2.0.0-dev.1";
+import { makeRng } from "../engine/rng.js?v=2.0.0-dev.1";
+import * as J from "../engine/judge.js?v=2.0.0-dev.1";
+import * as X from "../engine/exgen.js?v=2.0.0-dev.1";
+import { mount } from "../ui/exercises/index.js?v=2.0.0-dev.1";
+import { showResult } from "../ui/feedback-panel.js?v=2.0.0-dev.1";
+import { el, esc, svg } from "../ui/exercises/_util.js?v=2.0.0-dev.1";
 
 export const title = "Learn";
 J.setCorpus(ITEMS);
@@ -19,12 +19,12 @@ const S = () => (store.settings && store.settings.get ? store.settings.get() : {
 const setS = o => { try { store.settings.set(o); } catch {} };
 
 let comp = null;   // F1 components (optional; used for flag popovers)
-import("../ui/components.js").then(m => comp = m).catch(() => {});
+import("../ui/components.js?v=2.0.0-dev.1").then(m => comp = m).catch(() => {});
 
 export function render(root, ctx = {}) {
   root.classList.add("narrow", "learn-page");
   const q = ctx.query || new URLSearchParams();
-  const ids = (q.get("ids") || "").split(",").map(s => s.trim()).filter(id => BY_ID[id]);
+  const ids = (q.get("ids") || "").split(",").map(s => s.trim()).filter(id => BY_ID[id] && isScorable(BY_ID[id]));   // display-only items are never practised
   const prefill = {};
   if (q.get("focus") && FOCI[q.get("focus")]) prefill.focus = q.get("focus");
   if (q.get("deck")) prefill.decks = q.get("deck").split(",").filter(d => deckOf(d));
@@ -245,7 +245,19 @@ function renderResults(root, { log, seen, xp, early, o, again, back }) {
   const revBtn = missIds.length ? el("button", { class: "btn btn-secondary btn-lg", type: "button", onclick: () => again({ ids: missIds, size: Math.max(8, Math.min(15, missIds.length * 2)), label: "Review misses", mix: o.mix }) }, "Review misses") : null;
   const play = el("a", { class: "btn btn-ghost btn-lg", href: "#/play" }, "Play a game");
   const bar = el("div", { class: "learn-endbar" }, nextBtn, revBtn, play, el("button", { class: "btn btn-ghost", type: "button", onclick: back }, "Change settings"));
-  root.append(head, stats, moves, missBox, bar);
+  // once per device: a new user's first rounds are all recognition (stage 0 → recog, §4.3) — say when typing starts
+  let typingHint = null;
+  try {
+    const typedHere = log.some(e => e.ex.grade === "recall");
+    const wasNew = [...seen.values()].some(b => b === "new");
+    if (!typedHere && wasNew && !store.data("hint:typingStarts")) {
+      store.data("hint:typingStarts", Date.now());
+      typingHint = el("div", { class: "notice notice-info learn-typing-hint", role: "note" },
+        el("div", {}, el("p", {}, el("b", {}, "Typing starts soon."), " This round was tapping and matching, to get to know the questions. Items you got right come back as fill-the-blank, then as typing from memory — the exam is fill-in and spelling counts."),
+          el("p", { class: "small muted" }, "Want typing sooner? Pick Mix: More typing in Change settings.")));
+    }
+  } catch {}
+  root.append(head, stats, moves, ...(typingHint ? [typingHint] : []), missBox, bar);
   const onKey = e => { if (e.key === "Enter" && !e.defaultPrevented && document.body.contains(nextBtn) && !(e.target && /BUTTON|A/.test(e.target.tagName) && e.target !== nextBtn)) { e.preventDefault(); document.removeEventListener("keydown", onKey); nextBtn.click(); } };
   setTimeout(() => document.addEventListener("keydown", onKey), 0);
   nextBtn.addEventListener("click", () => document.removeEventListener("keydown", onKey));

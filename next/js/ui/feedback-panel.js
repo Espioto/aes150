@@ -2,10 +2,10 @@
 // spelling · one-line why · source line · flag note · Next (Enter) · I was right · Disagree?
 // Spelling slip: amber panel "Right — but spelling counts on the exam. Type it exactly:" — Next unlocks when it matches.
 //   showResult(el, { exercise, result, onNext, onOverride(ids) → void|Promise, bank, autoAdvanceMs }) → { el, destroy(), next() }
-import * as X from "../engine/exgen.js";
-import * as J from "../engine/judge.js";
-import { BY_ID, examName, askedLabel } from "../../data/index.js";
-import { el, esc, svg, INPUT_ATTRS } from "./exercises/_util.js";
+import * as X from "../engine/exgen.js?v=2.0.0-dev.1";
+import * as J from "../engine/judge.js?v=2.0.0-dev.1";
+import { BY_ID, examName, askedLabel } from "../../data/index.js?v=2.0.0-dev.1";
+import { el, esc, svg, INPUT_ATTRS } from "./exercises/_util.js?v=2.0.0-dev.1";
 
 const FLAG = it => !it || !it.conf || it.conf === "ok" ? null
   : it.conf === "unclear" ? "Unclear answer" : it.confKind === "conflict" ? "Slides disagree" : it.confKind === "offslide" ? "Not in the slides" : "Double-check this";
@@ -105,8 +105,13 @@ export function showResult(host, { exercise: ex, result, onNext, onOverride, ban
   async function disagree() {
     const it = (wrongIds.length && BY_ID[wrongIds[0]]) || primary;
     try {
-      const m = await import("./modals.js");
-      if (m && typeof m.openDisagree === "function") { await m.openDisagree(it, { exercise: ex.type, shownAnswer: main || (rv.lines || []).join("; ") || (it && it.a) }); return; }
+      const m = await import("./modals.js?v=2.0.0-dev.1");
+      if (m && typeof m.openDisagree === "function") {
+        await m.openDisagree(it, { exercise: ex.type, shownAnswer: main || (rv.lines || []).join("; ") || (it && it.a) });
+        // the modal hands focus back to "Disagree?"; move it to Next (or the retype box) so Enter continues the round
+        if (!done) { const t = !retypeOk && retypeInp ? retypeInp : nextBtn; if (t.isConnected) t.focus({ preventScroll: true }); }
+        return;
+      }
     } catch (e) { console.warn("Disagree modal not available", e); }
     const live = document.getElementById("live"); if (live) live.textContent = "Reporting isn't available yet.";
     disBtn.textContent = "Disagree? (not available yet)";

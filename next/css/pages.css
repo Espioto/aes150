@@ -164,7 +164,7 @@
   width: 8in; height: 5in; box-sizing: border-box; overflow: hidden; background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
   border-radius: 8px; padding: .12in .16in; font-size: var(--fs, 8pt); line-height: 1.24; display: flex; flex-direction: column;
 }
-.sheet-h { display: flex; justify-content: space-between; font-size: .85em; color: var(--text-2); border-bottom: 1px solid var(--border-strong); padding-bottom: 2px; margin-bottom: 3px; flex: none; }
+.sheet-h { display: flex; justify-content: space-between; font-size: max(.85em, 6.5pt); color: var(--text-2); border-bottom: 1px solid var(--border-strong); padding-bottom: 2px; margin-bottom: 3px; flex: none; }
 .sheet-b { flex: 1; column-count: 3; column-gap: .16in; column-fill: auto; overflow: hidden; min-height: 0; }
 .sheet-b h5 { font-size: 1.04em; margin: 4px 0 1px; color: var(--accent); break-after: avoid; text-transform: uppercase; letter-spacing: .03em; }
 .sheet-b h5:first-child { margin-top: 0; }
@@ -219,3 +219,6 @@
 @media (max-width: 380px) { .more-grid { grid-template-columns: minmax(0, 1fr); } }
 .more-grid a { display: flex; align-items: center; gap: var(--s3); padding: 14px; min-height: 52px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none !important; font-weight: 500; }
 .more-grid a .ic { color: var(--accent); }
+
+/* model-answer marker for facts not in the slides (C3 request) */
+.offslide { color: var(--warn, #e0b35a); font-size: .85em; font-style: italic; white-space: nowrap; }

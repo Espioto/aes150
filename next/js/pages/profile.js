@@ -1,7 +1,7 @@
 // #/u/<username> — public profile card + friendship button + "Report this name". Owner: B1.  PLAN §2.2, §5.7
-import { esc, icon, toast, emptyState, progressBar, deckLabel } from "../ui/components.js";
-import { DECKS } from "../../data/index.js";
-import * as store from "../store.js";
+import { esc, icon, toast, emptyState, progressBar, deckLabel } from "../ui/components.js?v=2.0.0-dev.1";
+import { DECKS } from "../../data/index.js?v=2.0.0-dev.1";
+import * as store from "../store.js?v=2.0.0-dev.1";
 
 export const title = "Profile";
 
@@ -13,7 +13,7 @@ export async function render(el, ctx) {
   if (!username) { body.innerHTML = emptyState({ icon: "user", title: "No username given", action: `<a class="btn btn-primary" href="#/ranks">Leaderboard</a>` }); return; }
 
   let social, supa;
-  try { [social, supa] = await Promise.all([import("../net/social.js"), import("../net/supa.js")]); }
+  try { [social, supa] = await Promise.all([import("../net/social.js?v=2.0.0-dev.1"), import("../net/supa.js?v=2.0.0-dev.1")]); }
   catch { body.innerHTML = `<div class="notice notice-warn">${icon("alert")}<div>Can't reach the server right now. Studying works offline.</div></div>`; return; }
 
   async function load() {
@@ -51,7 +51,7 @@ export async function render(el, ctx) {
     if (p.is_me) return `<a class="btn btn-secondary btn-sm" href="#/settings">Account settings</a>`;
     if (!p.signed_in) return `<button class="btn btn-secondary btn-sm" data-act="pick" type="button">Pick a username to add friends</button>`;
     switch (p.friend) {
-      case "friends": return `<span class="badge badge-ok">${icon("check", { size: "sm" })} Friends</span><a class="btn btn-secondary btn-sm" href="#/play?invite=${encodeURIComponent(p.username)}">Invite to a game</a><button class="btn btn-ghost btn-sm" data-act="remove" type="button">Remove</button>`;
+      case "friends": return `<span class="badge badge-ok">${icon("check", { size: "sm" })} Friends</span><a class="btn btn-secondary btn-sm" href="#/room?invite=${encodeURIComponent(p.username)}">Invite to a game</a><button class="btn btn-ghost btn-sm" data-act="remove" type="button">Remove</button>`;
       case "incoming": return `<button class="btn btn-primary btn-sm" data-act="accept" type="button">Accept request</button><button class="btn btn-ghost btn-sm" data-act="remove" type="button">Decline</button>`;
       case "outgoing": return `<span class="faint small">Request sent</span><button class="btn btn-ghost btn-sm" data-act="remove" type="button">Cancel</button>`;
       default: return `<button class="btn btn-primary btn-sm" data-act="add" type="button">${icon("users", { size: "sm" })}<span>Add friend</span></button>`;
@@ -61,7 +61,7 @@ export async function render(el, ctx) {
   function wire(p) {
     body.querySelector("#pf-actions").addEventListener("click", async e => {
       const b = e.target.closest("[data-act]"); if (!b) return;
-      if (b.dataset.act === "pick") { (await import("../ui/modals.js")).openOnboarding(); return; }
+      if (b.dataset.act === "pick") { (await import("../ui/modals.js?v=2.0.0-dev.1")).openOnboarding(); return; }
       b.disabled = true;
       try {
         if (b.dataset.act === "add") { const r = await social.request(p.username); toast(r === "friends" ? `You and ${p.username} are now friends` : "Request sent"); }
@@ -75,14 +75,14 @@ export async function render(el, ctx) {
     });
     const rep = body.querySelector("#pf-report");
     if (rep) rep.onclick = async () => {
-      const m = await import("../ui/modals.js");
+      const m = await import("../ui/modals.js?v=2.0.0-dev.1");
       const md = m.openModal({
         title: "Report this name",
         body: `<p>Report <b>${esc(p.username)}</b> as offensive or impersonating someone? The admin will review it. Your report is not shown to anyone else.</p>
                <label class="field"><span class="label">Why? <span class="muted">(optional)</span></span><input class="input" id="rp-why" maxlength="200" autocomplete="off"></label>`,
         actions: [{ label: "Cancel", kind: "ghost" }, { label: "Send report", kind: "danger", onClick: async () => {
           const why = (md.el.querySelector("#rp-why") || {}).value || "";
-          try { const fb = await import("../net/feedback.js"); const r = await fb.sendOrQueue({ kind: "report_user", message: `Report username "${p.username}"${why ? ": " + why : ""}`, page: location.hash });
+          try { const fb = await import("../net/feedback.js?v=2.0.0-dev.1"); const r = await fb.sendOrQueue({ kind: "report_user", message: `Report username "${p.username}"${why ? ": " + why : ""}`, page: location.hash });
                 toast(r === "sent" ? "Report sent — thank you" : "Saved — it will be sent when you're back online"); }
           catch { toast("Couldn't send the report", { kind: "bad" }); }
           md.close();
@@ -91,6 +91,7 @@ export async function render(el, ctx) {
     };
   }
 
+  import("../ui/inbox-banner.js?v=2.0.0-dev.1").then(m => m.start()).catch(() => {});   // game invites (M1)
   await load();
   return () => { alive = false; };
 }

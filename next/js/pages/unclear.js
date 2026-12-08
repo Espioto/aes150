@@ -1,8 +1,8 @@
 // #/unclear — every flagged answer, grouped by state, with notes, sources and report counts (PLAN §2.6). Owner: F1.
-import { ITEMS, BY_ID } from "../../data/index.js";
-import * as store from "../store.js";
-import { esc, icon, deckTag, flagInfo, sourceLine, emptyState } from "../ui/components.js";
-import { openDisagree, disagreeCounts } from "../ui/modals.js";
+import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.0-dev.1";
+import * as store from "../store.js?v=2.0.0-dev.1";
+import { esc, icon, deckTag, flagInfo, sourceLine, emptyState, isScorable, noScoreBadge } from "../ui/components.js?v=2.0.0-dev.1";
+import { openDisagree, disagreeCounts } from "../ui/modals.js?v=2.0.0-dev.1";
 
 export const title = "Unclear answers";
 const GROUPS = [
@@ -28,7 +28,8 @@ export function render(el) {
       <div class="list">${by[k].map(it => `
         <div class="flag-item" data-id="${esc(it.id)}">
           <div class="q"><a href="#/item/${esc(it.id)}" style="color:var(--text)">${esc(it.q)}</a></div>
-          <div>We show: <b>${esc(it.a || "—")}</b>${it.acc && it.acc.length ? ` <span class="muted small">· also accepted: ${esc(it.acc.join(", "))}</span>` : ""}</div>
+          <div>We show: <b>${esc(it.a || "—")}</b>${isScorable(it) && it.acc && it.acc.length ? ` <span class="muted small">· also accepted: ${esc(it.acc.join(", "))}</span>` : ""}</div>
+          ${isScorable(it) ? "" : `<div class="row small mt2">${noScoreBadge()}<span class="muted">Never asked or scored until someone tells us the answer.</span></div>`}
           ${it.confNote ? `<p class="note">${esc(it.confNote)}</p>` : ""}
           <div class="row small">${deckTag(it.deck)}<span class="faint">${esc(sourceLine(it))}</span></div>
           <div class="row mt3"><button class="btn btn-secondary btn-sm" type="button" data-dis="${esc(it.id)}">Disagree?</button>

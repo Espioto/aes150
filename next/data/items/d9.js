@@ -307,7 +307,7 @@ export default [
    a:"Radical Reconstruction", label:"Answer to the Black Codes",
    ch:["The Compromise of 1877","The Redeemers","Presidential Reconstruction"],
    why:"Slide 38.",
-   src:{ slides:["D9:38"] }, conf:"ok" },
+   src:{ slides:["D9:38"] }, conf:"verify", confKind:"conflict", confNote:"The slide dates Radical Reconstruction 1868; the Reconstruction Acts actually began it in March 1867. The answer (Radical Reconstruction) is the same either way." },
  { id:"d9-047", deck:"D9", topic:"d9.recon", type:"short", cat:"law", year:1866,
    q:"Which bill of 1866 passed by one vote over Andrew Johnson's veto?",
    a:"Civil Rights Bill of 1866", acc:["Civil Rights Bill","Civil Rights Act of 1866","Civil Rights Act"], label:"Passed by one vote over a veto",

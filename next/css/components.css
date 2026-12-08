@@ -70,6 +70,7 @@ button.badge-flag:hover { border-color: var(--warn); }
 .badge-struggling { background: var(--bad-soft); color: var(--bad); border-color: rgba(239,107,115,.32); }
 .badge-ok { background: var(--ok-soft); color: var(--ok); } .badge-bad { background: var(--bad-soft); color: var(--bad); }
 .badge-info { background: var(--info-soft); color: var(--info); }
+.badge-noscore { background: var(--surface-2); color: var(--text-2); border-color: var(--border-strong); border-style: dashed; }
 .deck-tag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--text-2); font-weight: 500; }
 .deck-tag::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--deck, var(--border-strong)); }
 

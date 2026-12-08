@@ -1,8 +1,8 @@
 // #/item/<id> — one question with answer, sources, exam history, flags, Disagree?. Owner: F1.
-import { ITEMS, BY_ID, TIERS } from "../../data/index.js";
-import * as store from "../store.js";
-import { esc, icon, badgesFor, deckTag, topicName, slideRefs, askedList, flagInfo, wireFlagBadges, emptyState, plural } from "../ui/components.js";
-import { openDisagree, disagreeCounts } from "../ui/modals.js";
+import { ITEMS, BY_ID, TIERS } from "../../data/index.js?v=2.0.0-dev.1";
+import * as store from "../store.js?v=2.0.0-dev.1";
+import { esc, icon, isScorable, badgesFor, deckTag, topicName, slideRefs, askedList, flagInfo, wireFlagBadges, emptyState, plural } from "../ui/components.js?v=2.0.0-dev.1";
+import { openDisagree, disagreeCounts } from "../ui/modals.js?v=2.0.0-dev.1";
 
 export const title = "Question";
 
@@ -51,10 +51,11 @@ export async function render(el, ctx) {
   <div class="answer-box"><div class="lbl">Answer</div>${answer}
     ${alts.length ? `<p class="muted small mt3 mb0"><span class="faint">Also accepted:</span> ${esc(alts.join(" · "))}</p>` : ""}</div>
   ${f ? `<div class="notice notice-warn flag-note">${icon("alert")}<div><p><b>${esc(f.label)}.</b> ${esc(it.confNote || "")}</p></div></div>` : ""}
+  ${isScorable(it) ? "" : `<div class="notice notice-info mt4" id="noscore-note">${icon("info")}<div><p><b>Display only — not scored.</b> We don't know the answer the professor expects, so this question is never asked in Learn, games or the mock exam. If you know it, press “Disagree?” and tell us.</p></div></div>`}
   ${it.why ? `<div class="notice mt4">${icon("bulb")}<div><p>${esc(it.why)}</p></div></div>` : ""}
   <p class="muted small mt3" id="dc"></p>
   <div class="row mt4">
-    <a class="btn btn-primary" href="#/learn?ids=${encodeURIComponent(it.id)}">${icon("learn", { size: "sm" })}Practice this</a>
+    ${isScorable(it) ? `<a class="btn btn-primary" href="#/learn?ids=${encodeURIComponent(it.id)}">${icon("learn", { size: "sm" })}Practice this</a>` : ""}
     <button class="btn btn-secondary" type="button" id="dis">${icon("help", { size: "sm" })}Disagree?</button>
   </div>
   <section class="card mt5" aria-labelledby="src-h"><h2 class="card-title" id="src-h">Sources</h2>

@@ -1,5 +1,5 @@
 // #/friends — friends, requests, add by username, share link, invite to a game. Owner: B1.  PLAN §2.2, §5.4
-import { esc, icon, toast, copyText, emptyState } from "../ui/components.js";
+import { esc, icon, toast, copyText, emptyState } from "../ui/components.js?v=2.0.0-dev.1";
 
 export const title = "Friends";
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
@@ -12,7 +12,7 @@ export async function render(el) {
   const body = el.querySelector("#fr-body");
 
   let social, account, supa;
-  try { [social, account, supa] = await Promise.all([import("../net/social.js"), import("../net/account.js"), import("../net/supa.js")]); }
+  try { [social, account, supa] = await Promise.all([import("../net/social.js?v=2.0.0-dev.1"), import("../net/account.js?v=2.0.0-dev.1"), import("../net/supa.js?v=2.0.0-dev.1")]); }
   catch { body.innerHTML = notice("Can't reach the server right now. Studying works offline."); return; }
 
   function notice(t, kind = "warn") { return `<div class="notice notice-${kind}" role="status">${icon(kind === "warn" ? "alert" : "info")}<div>${esc(t)}</div></div>`; }
@@ -25,7 +25,7 @@ export async function render(el) {
       if (!me) {
         body.innerHTML = emptyState({ icon: "users", title: "Pick a username first", text: "Friends find each other by username. No password, no email.",
           action: `<button class="btn btn-primary" type="button" id="fr-pick">Pick a username</button>` });
-        body.querySelector("#fr-pick").onclick = async () => (await import("../ui/modals.js")).openOnboarding();
+        body.querySelector("#fr-pick").onclick = async () => (await import("../ui/modals.js?v=2.0.0-dev.1")).openOnboarding();
         return;
       }
       list = await social.friends();
@@ -60,7 +60,7 @@ export async function render(el) {
       ${inc.length ? `<section class="mb4" aria-labelledby="fr-in-h"><h2 id="fr-in-h">Requests <span class="badge badge-info">${inc.length}</span></h2>
         <div class="list card card-tight">${inc.map(f => personRow(f, `<button class="btn btn-primary btn-sm" data-act="accept" type="button">Accept</button><button class="btn btn-ghost btn-sm" data-act="decline" type="button">Decline</button>`)).join("")}</div></section>` : ""}
       <section class="mb4" aria-labelledby="fr-list-h"><h2 id="fr-list-h">Friends ${fr.length ? `<span class="muted">(${fr.length})</span>` : ""}</h2>
-        ${fr.length ? `<div class="list card card-tight">${fr.map(f => personRow(f, `<a class="btn btn-secondary btn-sm" href="#/play?invite=${encodeURIComponent(f.username)}">Invite to a game</a><button class="btn btn-ghost btn-sm" data-act="unfriend" type="button" aria-label="Remove ${esc(f.username)} from friends">Remove</button>`)).join("")}</div>`
+        ${fr.length ? `<div class="list card card-tight">${fr.map(f => personRow(f, `<a class="btn btn-secondary btn-sm" href="#/room?invite=${encodeURIComponent(f.username)}">Invite to a game</a><button class="btn btn-ghost btn-sm" data-act="unfriend" type="button" aria-label="Remove ${esc(f.username)} from friends">Remove</button>`)).join("")}</div>`
           : `<p class="muted">No friends yet. Send a request above — when they accept, you'll see each other here and on the Friends leaderboard.</p>`}
       </section>
       ${out.length ? `<section aria-labelledby="fr-out-h"><h2 id="fr-out-h">Sent requests</h2>
@@ -103,6 +103,7 @@ export async function render(el) {
     lastReq = key;
   });
   const unsub = account.on("change", () => load());
+  import("../ui/inbox-banner.js?v=2.0.0-dev.1").then(m => m.start()).catch(() => {});   // game invites (M1)
   await load();
   return () => { alive = false; stopInbox(); unsub(); };
 }
