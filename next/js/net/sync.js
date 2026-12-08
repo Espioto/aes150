@@ -5,9 +5,9 @@
 // Sends { mastered, seen, xp_delta, streak, decks } at most once per 25 s, only when something changed, only with a username.
 // XP is sent as a delta: localStorage["aes150.m2.sync"] = { pid, sentXp } remembers what this device already reported for
 // that profile; at most 600 per call (server cap), the rest goes out on the next calls. Server also caps 8,000/day.
-import * as store from "../store.js?v=2.0.3";
-import { rpc, available, hasSession, ls } from "./supa.js?v=2.0.3";
-import { cached } from "./account.js?v=2.0.3";
+import * as store from "../store.js?v=2.0.4";
+import { rpc, available, hasSession, ls } from "./supa.js?v=2.0.4";
+import { cached } from "./account.js?v=2.0.4";
 
 const KEY = "aes150.m2.sync";
 const GAP = 25e3;

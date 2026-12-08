@@ -55,7 +55,7 @@ export default [
   { id: "sioux", title: "The Sioux wars, 1868-1890", note: "From Fort Laramie to Wounded Knee (Deck 10).",
     events: [
       { y: 1868, t: "Second Treaty of Fort Laramie — the Great Sioux Reservation and the Black Hills", items: ["d10-018"] },
-      { y: 1876, t: "Battle of Little Bighorn — Custer's 7th Cavalry wiped out", items: ["d10-021", "d10-022"] },
+      { y: 1876, t: "Battle of Little Bighorn — Custer and his men killed", items: ["d10-021", "d10-022"] },
       { y: 1877, t: "Crazy Horse killed at Fort Robinson; Sitting Bull takes his people to Canada", items: ["d10-026", "d10-023"] },
       { y: 1881, t: "John Slocum founds the Indian Shakers", items: ["d10-033"] },
       { y: 1882, t: "Sitting Bull returns and is held prisoner", items: ["d10-027"] },
@@ -100,7 +100,7 @@ export default [
       { y: 1856, t: "Second Opium War (1856-60) → Treaty of Tianjin", items: ["d13-012"] },
       { y: 1868, t: "Meiji Restoration begins (1868-1912)", items: ["d13-087"] },
       { y: 1876, t: "Treaty of Kanghwa opens Korea to Japan", items: ["d13-110"] },
-      { y: 1894, t: "Sino-Japanese War (Tonghak Rebellion)", items: ["d13-113"] },
+      { y: 1894, t: "Tonghak Rebellion → Sino-Japanese War (slide: “aka”)", items: ["d13-113"] },
       { y: 1905, t: "Taft-Katsura Treaty; King Kojong stops emigration", items: ["d13-114", "d13-130"] },
       { y: 1909, t: "Ahn Chung Gun kills Ito Hirobumi", items: ["d13-121"] },
       { y: 1910, t: "Japan annexes Korea", items: ["d13-122"] },

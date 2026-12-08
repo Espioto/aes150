@@ -1,7 +1,7 @@
 // Sort: drag each card into a box (mouse or touch). Also: tap a card, then tap a box — or press 1-4 with a card focused
 // (0 / Backspace puts it back in the pile). Cards can be moved between boxes until Check. After Check, every card in
 // the right box turns green and every card in the wrong box turns red, labelled with the box it belongs in.
-import { el, markEl, roving } from "./_util.js?v=2.0.3";
+import { el, markEl, roving } from "./_util.js?v=2.0.4";
 
 export function render({ root, ex, setReady, focusCheck }) {
   const d = ex.data;
