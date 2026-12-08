@@ -1,5 +1,5 @@
 // Multiple choice (also used by picture MC). Keys 1-4 choose; choosing answers immediately.
-import { el, esc, markEl, picture, roving } from "./_util.js?v=2.0.4";
+import { el, esc, markEl, picture, roving } from "./_util.js?v=2.0.5";
 export function render({ root, ex, setReady, submit }) {
   const d = ex.data; let choice = null;
   if (d.img) root.append(picture(d.img, d.alt));

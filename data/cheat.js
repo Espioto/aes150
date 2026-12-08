@@ -12,7 +12,7 @@ export default {
       "South: **Religious** (curse of **Ham**; convert to Christianity) · **Racial inferiority** (**Craniometry** — **Samuel Merton** alt. Morton) · **Patriarchy** (caring master)",
       "**Dr. Samuel Cartwright**: **Drapetomania** (run away) · **Dysaethesia Aethiopica** (“rascality”; alt. Dysaesthesia)",
       "North: what family sold its own kids? · what values? · violence held it together · **Abolitionists**: free will, a sin",
-      "Punishments: **Sales of slaves**, beatings (**The paddle** — no scars), floggings, **Espionage**, altering names, rape = **The social order** · women as **Surrogate men**",
+      "Punishments: **Sales of slaves**, beatings (**The paddle** — no scars; floggings), cultivating ignorance (no education), **Espionage**, altering names, rape = **The social order** · women as **Surrogate men**",
       "Women: **Mammy**, **Jezebel**, **Sapphire** · men: **Uncle Tom**, **Brute**, **Coon**, **Zip Coon** · kids: **Pickaninnies**",
       "Resist: poison, arson, **Trickster figures**, witchcraft (**Tituba**) · **The Hope** 1765 · **Gabriel Prosser** 1800 · **German Coast Uprising** 1811 — **Charles Deslandes** (alt. Deslondes) · **Denmark Vesey** 1822 · **David Walker** 1829 · **Nat Turner** 1831",
       "**Harriet Tubman** (Moses) · **Sojourner Truth** (Akron 1851, **Ain't I A Woman**) · **Ida B. Wells-Barnett** (**NAACP**) · **Margaret Garner** (Beloved) · **Frederick Douglass** · **John Blassingame**",
@@ -43,7 +43,7 @@ export default {
     ["D11 Irish · D12 Germans & Scandinavians", [
       "**American Letters** · **Sojourner** · **Chain migration** · push-pull: **Everett S. Lee**",
       "Push: **Irish Potato Famine** 1845-52 · pull: jobs, **Bridget**, **Woolen mills** · **New York City** · **Mary Mallon** · **Pick and Shovel** · **Tammany Hall** (**Machine politics**; **George Washington Plunkitt**; **Boss Tweed**) · edge over Asians: **U.S. citizenship**",
-      "**Germans** = largest white group · **Forty-Eighters** (**Carl Schurz**) · **Snotty Dutchmen** · **kindergarten**, **beer**, **hot dogs**, **hamburgers** · **Know-Nothing Party** (**Order of the Star-Spangled Banner**) · **Norway**, **Sweden**, **Denmark**, **Finland**, **Iceland** ? · **Norwegians** & **Swedes** → **Ballard** · **Hansen's Law** (**Marcus Lee Hansen**) · **Industrial Workers of the World** · **Jesus Christ Made Seattle Under Protest** · **Populism** (**decentralization**, **local control**) · Oz: Scarecrow **Farmers**, Tinman **The industrial worker**, Lion **William Jennings Bryan**",
+      "**Germans** = largest white group · **Forty-Eighters** (**Carl Schurz**) · **Snotty Dutchmen** · **kindergarten**, **beer**, **hot dogs**, **hamburgers** · **Know-Nothing Party** (**Order of the Star-Spangled Banner**) · **Norway**, **Sweden**, **Denmark**, **Finland**, **Iceland** · **Norwegians** & **Swedes** → **Ballard** · **Hansen's Law** (**Marcus Lee Hansen**) · **Industrial Workers of the World** · **Jesus Christ Made Seattle Under Protest** · **Populism** (**decentralization**, **local control**) · Oz: Scarecrow **Farmers**, Tinman **The industrial worker**, Lion **William Jennings Bryan**",
     ]],
     ["D13 Asian Americans", [
       "Chan: 1 **Prejudice** 2 **Economic Discrimination** 3 **Social Segregation** 4 **Incarceration** 5 **Physical Violence** 6 **Political Disenfranchisement** 7 **Naturalization ban/Exclusion**",
@@ -55,7 +55,7 @@ export default {
       "Korea: **Treaty of Kanghwa** · **Queen Min** ? (alt. **King Kojong**) · **Taft-Katsura Treaty** · **Horace Allen**, **David Deshler** · **Christian** · **Pai Chai Mission School** · **Syngman Rhee** · excluded: **1924 Johnson-Reed Act** ?",
       "India: **Sikh** · **Punjab** · **Singh** / **Kaur** · **Canadian Pacific Railroad** · **Yuba City** · **Bellingham** 1907 · **Barred Zone Act (1917)** · **U.S. v. Thind** 1923",
       "Philippines: **Ferdinand Magellan** / **Lapu Lapu** · **Jose Rizal** · **Emilio Aguinaldo** · Treaty of Paris 1898: Philippines, Cuba, Puerto Rico, Guam, Hawaii · **nationals** · **Ilocano** (**Ilocos Norte and Ilocos Sur**) · **Manongs**, **Sakadas**, **Alaskeros** · **Roldan v. LA County** · **Tydings-McDuffie Act (1934)** → **1946**",
-      "Hawaii: **Captain James Cook** 1778 · US 1st to recognize · **Bernice Pauahi Bishop** ? · **Kalakaua** · **Bayonet Constitution** 1887 · troops **January 16, 1893** · **Queen Liliuokalani** · **Grover Cleveland** → **James Blount** · **Sanford Dole** · 1898 (**William McKinley** ?) · **1959**: **Sugar** → **Tourism**",
+      "Hawaii: **Captain James Cook** 1778 · US 1st to recognize · **Bernice Pauahi Bishop** ? · **Kalakaua** · **Bayonet Constitution** 1887 · troops **January 16, 1893** · **Queen Liliuokalani** · **Grover Cleveland** → **James Blount** · **Sanford Dole** · 1898 (**William McKinley**) · **1959**: **Sugar** → **Tourism**",
     ]],
     ["D14 Mexican Americans", [
       "**Benito Pablo Juarez** · **War of Reform** · **Puebla** 1862 · **Napoleon III** → **Maximilian** (shot **June 10, 1867**, alt. June 19) · **Porfirio Diaz** (**Peonage**, **Rurales**) · **Francisco Madero** · **Pancho Villa** · **Emiliano Zapata** · **Victoriano Huerta**",

@@ -375,7 +375,7 @@ export default [
    tf:[{ s:"William Pile burned only the land grants of white settlers.", v:false, fix:"He burned land grants of Indians and Mexicans; none belonging to whites were destroyed." },
        { s:"William Pile was the territorial governor of New Mexico and a land speculator.", v:true }] },
  { id:"d8-058", deck:"D8", topic:"d8.land", type:"short", cat:"org",
-   q:"Which company owned by Pile gave away 1,714,764 acres, costing him only a few dollars because over 80% of the land grants were lost by their Mexican owners?",
+   q:"Which company owned by Pile ended up giving away 1,714,764 acres — and cost him only a few dollars to build, because over 80% of the land grants had been lost by their Mexican owners?",
    a:"Maxwell Land Grant and Railroad Company", acc:["Maxwell Land Grant Company","Maxwell Land Grant","Maxwell"], label:"Pile's land company",
    why:"Slide 63.",
    src:{ slides:["D8:63"] }, conf:"ok" },

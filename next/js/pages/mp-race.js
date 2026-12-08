@@ -5,13 +5,13 @@
 //       sync {g:"race", ph, i, h, sc, r, n, left} (host, every 5 s — a new host or a late joiner continues from it)
 //   sc = { sid: [score, streak, correct, lastPoints] }
 // Every client runs the same 250 ms tick; only the current host acts on it, so a host handoff mid-match just continues.
-import * as X from "../engine/exgen.js?v=2.0.4";
-import { makeRng, hashSeed } from "../engine/rng.js?v=2.0.4";
-import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.4";
-import { mount } from "../ui/exercises/index.js?v=2.0.4";
-import * as store from "../store.js?v=2.0.4";
-import { esc, icon, announce } from "../ui/components.js?v=2.0.4";
-import { standingsHtml, REACTIONS, testHooks } from "./room.js?v=2.0.4";
+import * as X from "../engine/exgen.js?v=2.0.5";
+import { makeRng, hashSeed } from "../engine/rng.js?v=2.0.5";
+import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.5";
+import { mount } from "../ui/exercises/index.js?v=2.0.5";
+import * as store from "../store.js?v=2.0.5";
+import { esc, icon, announce } from "../ui/components.js?v=2.0.5";
+import { standingsHtml, REACTIONS, testHooks } from "./room.js?v=2.0.5";
 
 export const Q_SECS = 20, TYPED_SECS = 30, REVEAL_MS = 5500, GRACE_MS = 1500, COUNTDOWN_MS = 3000, SYNC_MS = 5000;
 const TIER_W = { 1: 8, 2: 5, 3: 3, 4: 1 };

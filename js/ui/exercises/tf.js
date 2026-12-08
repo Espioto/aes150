@@ -1,5 +1,5 @@
 // True / False — keys T / F answer immediately.
-import { el, markEl, roving } from "./_util.js?v=2.0.4";
+import { el, markEl, roving } from "./_util.js?v=2.0.5";
 export function render({ root, ex, setReady, submit }) {
   let val = null;
   const box = el("div", { class: "ex-tf", role: "group", "aria-label": "True or false" });
