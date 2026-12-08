@@ -1,11 +1,11 @@
 // js/ui/inbox-banner.js — game-invite banner: "X invited you to Quiz Race — Join". Owner: M1.  PLAN §4.6, §5.4.
-// Standalone: `import("./ui/inbox-banner.js?v=2.0.0-dev.2").then(m => m.start())` from main.js / shell (see NOTES-M1 REQUESTS).
+// Standalone: `import("./ui/inbox-banner.js?v=2.0.0-dev.3").then(m => m.start())` from main.js / shell (see NOTES-M1 REQUESTS).
 // Pages owned by M1 (room, friends, profile) also call start(); it is idempotent.
 //   start() → stop()     uses social.inbox.start(cb) (one shared 30 s poll, only while the tab is visible and signed in)
 // Shows one invite at a time (newest first), fixed above the content; "Join" goes to #/room/<CODE>; "Not now" hides that
-// invite for good on this device. Invites for the room you're already in are not shown. Never blocks a page; any network
+// invite for good on this device. Invites for the room you're already in are not shown, and none show during a match. Never blocks a page; any network
 // or import failure is silent.
-import { FLAGS, SUPABASE_URL } from "../config.js?v=2.0.0-dev.2";
+import { FLAGS, SUPABASE_URL } from "../config.js?v=2.0.0-dev.3";
 
 const SEEN_KEY = "aes150.m2.invites.seen";
 const MODE_NAME = { race: "Quiz Race", raid: "Boss Raid" };
@@ -49,7 +49,9 @@ function show(inv) {
   el.querySelector("[data-later]").onclick = () => { markSeen(inv.code); hide(); pick(); };
   document.body.append(el);
 }
+const busy = () => typeof document !== "undefined" && document.body && document.body.dataset.mpPlaying === "1";   // in a match
 function pick() {
+  if (busy()) { if (el) { el.remove(); el = null; } current = null; return; }
   const s = seen();
   const inv = (lastInvites || []).find(i => i && i.code && !s[i.code] && !inRoom(i.code));
   if (inv) show(inv); else hide();
@@ -61,11 +63,12 @@ export function start() {
   if (stopFn) return stopFn;
   if (!FLAGS || !FLAGS.social || !FLAGS.multiplayer || !SUPABASE_URL || typeof document === "undefined") return () => {};
   let stopInbox = null, dead = false;
-  stopFn = () => { dead = true; if (stopInbox) stopInbox(); window.removeEventListener("hashchange", onHash); hide(); stopFn = null; };
+  stopFn = () => { dead = true; if (stopInbox) stopInbox(); window.removeEventListener("hashchange", onHash); window.removeEventListener("mp:playing", pick); hide(); stopFn = null; };
   window.addEventListener("hashchange", onHash);
+  window.addEventListener("mp:playing", pick);
   (async () => {
     try {
-      const [social, supa] = await Promise.all([import("../net/social.js?v=2.0.0-dev.2"), import("../net/supa.js?v=2.0.0-dev.2")]);
+      const [social, supa] = await Promise.all([import("../net/social.js?v=2.0.0-dev.3"), import("../net/supa.js?v=2.0.0-dev.3")]);
       if (dead) return;
       if (!(await supa.enabled("multiplayer"))) return;
       if (dead) return;

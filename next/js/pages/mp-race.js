@@ -5,13 +5,13 @@
 //       sync {g:"race", ph, i, h, sc, r, n, left} (host, every 5 s — a new host or a late joiner continues from it)
 //   sc = { sid: [score, streak, correct, lastPoints] }
 // Every client runs the same 250 ms tick; only the current host acts on it, so a host handoff mid-match just continues.
-import * as X from "../engine/exgen.js?v=2.0.0-dev.2";
-import { makeRng, hashSeed } from "../engine/rng.js?v=2.0.0-dev.2";
-import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.0-dev.2";
-import { mount } from "../ui/exercises/index.js?v=2.0.0-dev.2";
-import * as store from "../store.js?v=2.0.0-dev.2";
-import { esc, icon, announce } from "../ui/components.js?v=2.0.0-dev.2";
-import { standingsHtml, REACTIONS, testHooks } from "./room.js?v=2.0.0-dev.2";
+import * as X from "../engine/exgen.js?v=2.0.0-dev.3";
+import { makeRng, hashSeed } from "../engine/rng.js?v=2.0.0-dev.3";
+import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.0-dev.3";
+import { mount } from "../ui/exercises/index.js?v=2.0.0-dev.3";
+import * as store from "../store.js?v=2.0.0-dev.3";
+import { esc, icon, announce } from "../ui/components.js?v=2.0.0-dev.3";
+import { standingsHtml, REACTIONS, testHooks } from "./room.js?v=2.0.0-dev.3";
 
 export const Q_SECS = 20, TYPED_SECS = 30, REVEAL_MS = 5500, GRACE_MS = 1500, COUNTDOWN_MS = 3000, SYNC_MS = 5000;
 const TIER_W = { 1: 8, 2: 5, 3: 3, 4: 1 };
@@ -231,6 +231,7 @@ export function create({ root, R, start, sync, spectator, mySid, api }) {
       ${it && it.why ? `<p class="small mb0"><span class="muted">Why: </span>${esc(it.why)}</p>` : ""}`;
     const w = main.querySelector("#rc-wait"); if (w) w.remove();
     main.append(box);
+    try { box.scrollIntoView({ block: "nearest", behavior: document.documentElement.classList.contains("reduce-motion") ? "auto" : "smooth" }); } catch {}
     side.innerHTML = `<section class="card" aria-label="Standings" id="rc-stand">${standingsHtml(rows(), mySid, { delta: true })}</section>`;
     announce(isSpectator ? "Answer shown" : !mine ? "Time's up" : mine.ok ? `Correct, plus ${pts}` : `Not quite. The answer is ${rv.main || ""}`);
   }

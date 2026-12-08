@@ -8,10 +8,10 @@
 //   sync {ph:"lobby", h, st, m}  host, every 5 s + on presence change     cfg {st, m}  host changed settings / mode
 //   start {game, seed, plan|…, st, r}  host                                lobby {}     host sends everyone back to the lobby
 //   react {k:0-3}  anyone
-import { FLAGS, SUPABASE_URL } from "../config.js?v=2.0.0-dev.2";
-import { DECKS } from "../../data/index.js?v=2.0.0-dev.2";
-import * as store from "../store.js?v=2.0.0-dev.2";
-import { esc, icon, toast, copyText, emptyState, announce } from "../ui/components.js?v=2.0.0-dev.2";
+import { FLAGS, SUPABASE_URL } from "../config.js?v=2.0.0-dev.3";
+import { DECKS } from "../../data/index.js?v=2.0.0-dev.3";
+import * as store from "../store.js?v=2.0.0-dev.3";
+import { esc, icon, toast, copyText, emptyState, announce } from "../ui/components.js?v=2.0.0-dev.3";
 
 export const title = "Play with friends";
 export const MODES = {
@@ -71,6 +71,8 @@ export function ensureStyle() {
 .mp-combo { font-size: var(--fs-sm); }
 .mp-combo b { color: var(--warn); }
 .mp-ex { min-width: 0; }
+body[data-mp-playing] .page-head p { display: none; }
+body[data-mp-playing] .page-head { margin-bottom: var(--s3); }
 @media (max-width: 480px) { .mp-code { font-size: 1.6rem; } .mp-podium { gap: 4px; } .mp-count { font-size: 2.4rem; } }
 `;
   document.head.append(s);
@@ -96,6 +98,11 @@ export function settingsSummary(mode, st) {
   if (mode === "raid") return `${decks} · 6 minutes · your own due and weak questions`;
   return `${decks} · ${s.n || 10} questions${s.likely ? " · likely on the exam only" : ""}${s.typing ? " · typing included" : ""}`;
 }
+/** marks "a match is running" on <body> (compact header; the invite banner stays out of the way) */
+export function setPlaying(on) {
+  if (on) document.body.dataset.mpPlaying = "1"; else delete document.body.dataset.mpPlaying;
+  try { window.dispatchEvent(new CustomEvent("mp:playing", { detail: !!on })); } catch {}
+}
 export const testHooks = () => { try { return localStorage.getItem("aes150.m2.mptest") === "1"; } catch { return false; } };
 
 /* ---------------------------------------------------------------- page */
@@ -103,7 +110,7 @@ export async function render(el, ctx) {
   ensureStyle();
   let alive = true;
   const cleanups = [];
-  const done = () => { alive = false; for (const f of cleanups.splice(0)) { try { f(); } catch (e) { console.warn(e); } } };
+  const done = () => { alive = false; setPlaying(false); for (const f of cleanups.splice(0)) { try { f(); } catch (e) { console.warn(e); } } };
   const code = ctx && ctx.params && ctx.params[0] ? String(ctx.params[0]) : "";
   const q = (ctx && ctx.query) || new URLSearchParams();
 
@@ -118,10 +125,10 @@ export async function render(el, ctx) {
     return done;
   }
   let supa, account, rooms, social;
-  try { [supa, account, rooms, social] = await Promise.all([import("../net/supa.js?v=2.0.0-dev.2"), import("../net/account.js?v=2.0.0-dev.2"), import("../net/rooms.js?v=2.0.0-dev.2"), import("../net/social.js?v=2.0.0-dev.2")]); }
+  try { [supa, account, rooms, social] = await Promise.all([import("../net/supa.js?v=2.0.0-dev.3"), import("../net/account.js?v=2.0.0-dev.3"), import("../net/rooms.js?v=2.0.0-dev.3"), import("../net/social.js?v=2.0.0-dev.3")]); }
   catch { root.innerHTML = notice("Can't reach the server right now. Studying works offline."); return done; }
   if (!alive) return done;
-  try { const ib = await import("../ui/inbox-banner.js?v=2.0.0-dev.2"); ib.start(); } catch {}
+  try { const ib = await import("../ui/inbox-banner.js?v=2.0.0-dev.3"); ib.start(); } catch {}
 
   let on = true;
   try { on = await supa.enabled("multiplayer"); } catch { on = true; }
@@ -135,7 +142,7 @@ export async function render(el, ctx) {
   if (!me || !me.username) {
     root.innerHTML = emptyState({ icon: "users", title: "Pick a username to play with friends",
       text: "Classmates see your username in the room. No password, no email.", action: `<button class="btn btn-primary" type="button" id="mp-pick">Pick a username</button>` });
-    root.querySelector("#mp-pick").onclick = async () => (await import("../ui/modals.js?v=2.0.0-dev.2")).openOnboarding();
+    root.querySelector("#mp-pick").onclick = async () => (await import("../ui/modals.js?v=2.0.0-dev.3")).openOnboarding();
     return done;
   }
 
@@ -147,7 +154,7 @@ export async function render(el, ctx) {
   function landing() {
     const invitee = (q.get("invite") || "").trim().slice(0, 16);
     const saved = { ...DEFAULTS, ...(store.data("mpSettings") || {}) };
-    let mode = q.get("mode") === "raid" ? "raid" : (store.data("mpMode") === "raid" ? "raid" : "race");
+    let mode = MODES[q.get("mode")] ? q.get("mode") : (store.data("mpMode") === "raid" ? "raid" : "race");
     const st = { ...saved, decks: Array.isArray(saved.decks) ? saved.decks.filter(d => DECKS.some(x => x.id === d)) : [] };
     root.innerHTML = `
       ${invitee ? notice(`Pick a game — ${invitee} gets an invite as soon as the room is ready.`, "info") : ""}
@@ -465,7 +472,7 @@ export async function render(el, ctx) {
     async function enterGame(start, sync, mod) {
       if (phase === "game" && game && start && game.seed === start.seed) return;
       if (game) { try { game.destroy(); } catch {} game = null; }
-      phase = "game"; pending = [];
+      phase = "game"; pending = []; setPlaying(true);
       const kind = (start && start.game) || (sync && sync.g) || mode;
       const roster = start ? start.r : (sync && sync.r) || [];
       const inRoster = roster.some(r => r[0] === mySid);
@@ -487,7 +494,7 @@ export async function render(el, ctx) {
     }
     function backToLobby() {
       if (game) { try { game.destroy(); } catch {} game = null; }
-      phase = "lobby"; R.track({ spec: false, ready: false });
+      phase = "lobby"; setPlaying(false); R.track({ spec: false, ready: false });
       paintLobby();
     }
 

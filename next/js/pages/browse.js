@@ -1,8 +1,8 @@
 // #/browse, #/browse/<deck> — every item by deck and topic, search + filters, flashcard (hide answers) view. Owner: F1.
-import { ITEMS, DECKS, TIERS } from "../../data/index.js?v=2.0.0-dev.2";
-import * as store from "../store.js?v=2.0.0-dev.2";
-import { esc, icon, badgesFor, deckVar, topicName, wireFlagBadges, emptyState, plural } from "../ui/components.js?v=2.0.0-dev.2";
-import { BY_ID } from "../../data/index.js?v=2.0.0-dev.2";
+import { ITEMS, DECKS, TIERS } from "../../data/index.js?v=2.0.0-dev.3";
+import * as store from "../store.js?v=2.0.0-dev.3";
+import { esc, icon, badgesFor, deckVar, topicName, wireFlagBadges, emptyState, plural } from "../ui/components.js?v=2.0.0-dev.3";
+import { BY_ID } from "../../data/index.js?v=2.0.0-dev.3";
 
 export const title = "Browse";
 const F = { q: "", tier: "", status: "", flagged: false, hide: false };

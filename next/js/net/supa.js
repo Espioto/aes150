@@ -15,7 +15,7 @@
 //
 // The vendored library is @supabase/supabase-js 2.120.0 UMD (see NOTES-B1.md for the sha256), loaded with a <script> tag
 // only when a session is needed. Plain read-only calls use fetch() directly and never load it.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, FLAGS, VERSION } from "../config.js?v=2.0.0-dev.2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, FLAGS, VERSION } from "../config.js?v=2.0.0-dev.3";
 
 export const AUTH_KEY = "aes150.m2.auth";
 const CFG_KEY = "aes150.m2.cfg";
@@ -67,7 +67,7 @@ function loadLib() {
   if (libP) return libP;
   libP = new Promise((resolve, reject) => {
     const s = document.createElement("script");
-    s.src = new URL("../vendor/supabase.js?v=2.0.0-dev.2", import.meta.url).href;
+    s.src = new URL("../vendor/supabase.js?v=2.0.0-dev.3", import.meta.url).href;
     s.async = true;
     const t = setTimeout(() => { libP = null; reject(new NetError("timeout", "Loading the account library took too long")); }, 15000);
     s.onload = () => { clearTimeout(t); globalThis.supabase && globalThis.supabase.createClient ? resolve(globalThis.supabase) : (libP = null, reject(new NetError("unavailable", "Account library missing"))); };

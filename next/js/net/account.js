@@ -10,7 +10,7 @@
 //   on("change", fn) → unsubscribe                    fired after claim / recover / rename / signOut / a changed me()
 // Errors are NetError with codes F1 maps to text: name_taken, name_format, name_blocked, name_reserved, rate_limited,
 // bad_code, already_claimed, rename_cooldown, offline, timeout, unavailable.
-import { rpc, available, hasSession, signOutLocal, NetError, ls } from "./supa.js?v=2.0.0-dev.2";
+import { rpc, available, hasSession, signOutLocal, NetError, ls } from "./supa.js?v=2.0.0-dev.3";
 
 const ME_KEY = "aes150.m2.me";
 const L = new Set();
@@ -106,7 +106,7 @@ function resetSyncBaseline(profile) {
 }
 
 // stats → leaderboard: start the reporter whenever this browser has a username (no wiring needed in main.js)
-function startSync() { import("./sync.js?v=2.0.0-dev.2").then(m => m.start()).catch(() => {}); }
+function startSync() { import("./sync.js?v=2.0.0-dev.3").then(m => m.start()).catch(() => {}); }
 on("change", v => { if (v && v.username) startSync(); });
 if (typeof window !== "undefined" && cached()) setTimeout(startSync, 3000);
 
