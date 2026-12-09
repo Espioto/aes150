@@ -1,11 +1,11 @@
 // #/mock — Mock exam in the Fall 2024 layout (PLAN §4.7): 15 MC (2 pts) · essay A choose 1 of 2 (25) · essay B choose 1 of 2 (25)
 // · 20 fill-ins (3 pts) · 5 extra credit (1 pt). Timer 50 / 60 / 110 min. Review lists every question with sources, flags, Disagree?. Owner: F1.
-import { ITEMS, BY_ID, DECKS } from "../../data/index.js?v=2.0.6";
-import * as store from "../store.js?v=2.0.6";
-import { isScorable } from "../engine/scorable.js?v=2.0.6";
-import { esc, icon, shuffle, mulberry, fmtClock, toast, announce, flagBadge, sourceLine, wireFlagBadges, emptyState, deckTag, plural } from "../ui/components.js?v=2.0.6";
-import { openModal, openDisagree } from "../ui/modals.js?v=2.0.6";
-import { loadEssays } from "./essay.js?v=2.0.6";
+import { ITEMS, BY_ID, DECKS } from "../../data/index.js?v=2.0.7";
+import * as store from "../store.js?v=2.0.7";
+import { isScorable } from "../engine/scorable.js?v=2.0.7";
+import { esc, icon, shuffle, mulberry, fmtClock, toast, announce, flagBadge, sourceLine, wireFlagBadges, emptyState, deckTag, plural } from "../ui/components.js?v=2.0.7";
+import { openModal, openDisagree } from "../ui/modals.js?v=2.0.7";
+import { loadEssays } from "./essay.js?v=2.0.7";
 
 export const title = "Mock exam";
 const KEY = "mock";
@@ -69,7 +69,7 @@ async function draw(minutes) {
 
 /* ---------- grading ---------- */
 async function gradeAll(S) {
-  let J = null; try { J = await import("../engine/judge.js?v=2.0.6"); } catch {}
+  let J = null; try { J = await import("../engine/judge.js?v=2.0.7"); } catch {}
   const judge = (it, input) => {
     if (!String(input || "").trim()) return { ok: false, slip: false, fixes: [] };
     if (J && J.judge) { try { return J.judge(it, input); } catch (e) { console.warn(e); } }

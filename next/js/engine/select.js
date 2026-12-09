@@ -4,10 +4,10 @@
 // Every exercise gets: reason "due" | "new" | "refresh" | "repeat" | "retry"; the array gets
 //   meta = { size, refresh, label, fallback, pool, available }   label = "Refresh round — you're caught up" when ≥ 70% refresh.
 // store: anything with get(id) → { st, due, last, ok, bad, lapses, lastType }  (js/store.js); a missing store = everything new.
-import { ITEMS } from "../../data/index.js?v=2.0.6";
-import { makeRng } from "./rng.js?v=2.0.6";
-import * as X from "./exgen.js?v=2.0.6";
-import { isScorable } from "./scorable.js?v=2.0.6";
+import { ITEMS } from "../../data/index.js?v=2.0.7";
+import { makeRng } from "./rng.js?v=2.0.7";
+import * as X from "./exgen.js?v=2.0.7";
+import { isScorable } from "./scorable.js?v=2.0.7";
 /** isScorable(item) → false for noscore / displayOnly / answerless items. Games, multiplayer and mock must filter pools with it. */
 export { isScorable };
 

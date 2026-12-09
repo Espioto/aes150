@@ -228,3 +228,8 @@ html.reduce-motion .ex.nudge { animation: none; }
 
 /* build chips: a correct option the player did not need to pick (any-N lists) */
 .ex .opt.also { border-style: dashed; opacity: .8; }
+
+/* "In short" one-sentence summary on wrong answers */
+.fb-gist { border: 1px solid var(--line, rgba(255,255,255,.12)); border-left: 3px solid var(--info); background: rgba(88,166,255,.07); border-radius: var(--r); padding: var(--s2) var(--s3); margin: 0 0 var(--s3); }
+.fb-gist-label { display: block; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--info); margin-bottom: 2px; }
+.fb-gist p { margin: 2px 0; color: var(--text); line-height: 1.4; }

@@ -2,10 +2,10 @@
 // spelling · one-line why · source line · flag note · Next (Enter) · I was right · Disagree?
 // Spelling slip: amber panel "Right — but spelling counts on the exam. Type it exactly:" — Next unlocks when it matches.
 //   showResult(el, { exercise, result, onNext, onOverride(ids) → void|Promise, bank, autoAdvanceMs }) → { el, destroy(), next() }
-import * as X from "../engine/exgen.js?v=2.0.6";
-import * as J from "../engine/judge.js?v=2.0.6";
-import { BY_ID, examName, askedLabel } from "../../data/index.js?v=2.0.6";
-import { el, esc, svg, INPUT_ATTRS } from "./exercises/_util.js?v=2.0.6";
+import * as X from "../engine/exgen.js?v=2.0.7";
+import * as J from "../engine/judge.js?v=2.0.7";
+import { BY_ID, examName, askedLabel } from "../../data/index.js?v=2.0.7";
+import { el, esc, svg, INPUT_ATTRS } from "./exercises/_util.js?v=2.0.7";
 
 const FLAG = it => !it || !it.conf || it.conf === "ok" ? null
   : it.conf === "unclear" ? "Unclear answer" : it.confKind === "conflict" ? "Slides disagree" : it.confKind === "offslide" ? "Not in the slides" : "Double-check this";
@@ -19,6 +19,18 @@ export function sourceText(it) {
   const uniq = [...new Set(asked)];
   const askedTxt = uniq.length ? `Asked: ${uniq.slice(0, 3).join(", ")}${uniq.length > 3 ? ` +${uniq.length - 3}` : ""}` : askedLabel(it);
   return [slides || (it.confKind === "offslide" ? "Not on the slides" : ""), askedTxt].filter(Boolean).join(" · ");
+}
+
+// For a wrong multiple-choice pick, find the item that option is the answer to (same deck first) so we can say what it is.
+let ANS = null;
+function pickedItem(ex, result, primary, bank) {
+  if (!["mc", "picmc"].includes(ex.type) || ex.data.form !== "one" || !result.response) return null;
+  const c = result.response.choice; if (c == null || c === ex.data.answer) return null;
+  const opt = ex.data.options[c]; if (!opt) return null;
+  if (!ANS) { ANS = new Map(); for (const it of Object.values(BY_ID)) { if (it.type === "long" || it.type === "list" || !it.gist) continue; for (const a of [J.shortAns(it), ...(it.acc || [])]) { const k = J.norm(a); if (!k) continue; (ANS.get(k) || ANS.set(k, []).get(k)).push(it); } } }
+  const hits = (ANS.get(J.norm(opt)) || []).filter(it => !primary || it.id !== primary.id); if (!hits.length) return null;
+  const it = (primary && hits.find(h => h.deck === primary.deck)) || hits[0];
+  return { opt, it };
 }
 
 export function showResult(host, { exercise: ex, result, onNext, onOverride, bank, autoAdvanceMs = 0 }) {
@@ -49,6 +61,16 @@ export function showResult(host, { exercise: ex, result, onNext, onOverride, ban
   if (main) body.append(el("div", { class: "fb-answer", lang: "en" }, main));
   if (rv.lines && rv.lines.length) body.append(el("ul", { class: "fb-lines" }, rv.lines.map(l => el("li", {}, l))));
   if (result.response && result.response.text != null && !allOk && !result.gaveUp) body.append(el("p", { class: "fb-you" }, el("span", { class: "faint" }, "You wrote: "), `“${result.response.text}”`));
+  // "In short": one-sentence summary of what was missed (wrong / gave up only)
+  if (state === "wrong" || state === "gaveup") {
+    const g = [];
+    if (!bundle) { if (primary && primary.gist) g.push([null, primary.gist]); }
+    else for (const it of items.filter(i => wrongIds.includes(i.id) && i.gist).slice(0, 3)) g.push([it.label || J.shortAns(it), it.gist]);
+    const picked = pickedItem(ex, result, primary, bank);
+    if (picked) g.push([`You picked ${picked.opt}`, picked.it.gist]);
+    if (g.length) body.append(el("div", { class: "fb-gist" }, el("span", { class: "fb-gist-label" }, "In short"),
+      ...g.map(([lab, t]) => el("p", {}, lab ? el("b", {}, lab + ": ") : "", t))));
+  }
   const showWhy = !bundle || ex.type === "sort";
   if (showWhy && primary && primary.why && ex.type !== "outline") body.append(el("p", { class: "fb-why" }, primary.why));
   if (primary && (!bundle)) body.append(el("p", { class: "fb-src faint" }, sourceText(primary)));
@@ -105,7 +127,7 @@ export function showResult(host, { exercise: ex, result, onNext, onOverride, ban
   async function disagree() {
     const it = (wrongIds.length && BY_ID[wrongIds[0]]) || primary;
     try {
-      const m = await import("./modals.js?v=2.0.6");
+      const m = await import("./modals.js?v=2.0.7");
       if (m && typeof m.openDisagree === "function") {
         await m.openDisagree(it, { exercise: ex.type, shownAnswer: main || (rv.lines || []).join("; ") || (it && it.a) });
         // the modal hands focus back to "Disagree?"; move it to Next (or the retype box) so Enter continues the round

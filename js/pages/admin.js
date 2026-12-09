@@ -1,7 +1,7 @@
 // #/admin — review queue for Feedback / "Disagree?" / name reports, user moderation, remote switches. Owner: B1.  PLAN §5.7
 // Visible to profiles with is_admin (server enforces it; this page only hides itself otherwise).
-import { esc, icon, toast, copyText, emptyState, sourceLine, flagBadge } from "../ui/components.js?v=2.0.6";
-import { BY_ID } from "../../data/index.js?v=2.0.6";
+import { esc, icon, toast, copyText, emptyState, sourceLine, flagBadge } from "../ui/components.js?v=2.0.7";
+import { BY_ID } from "../../data/index.js?v=2.0.7";
 
 export const title = "Review queue";
 const STATUSES = [["new", "New"], ["accepted", "Accepted"], ["fixed", "Fixed"], ["rejected", "Rejected"], ["dup", "Duplicate"], ["all", "All"]];
@@ -13,7 +13,7 @@ export async function render(el) {
   el.innerHTML = `<div class="page-head"><div><h1>Review queue</h1><p>Feedback and “Disagree?” reports. Text here is never shown to other students.</p></div></div><div id="ad-body"><div class="skel" style="height:200px"></div></div>`;
   const body = el.querySelector("#ad-body");
   let rpc, account, supa;
-  try { supa = await import("../net/supa.js?v=2.0.6"); rpc = supa.rpc; account = await import("../net/account.js?v=2.0.6"); }
+  try { supa = await import("../net/supa.js?v=2.0.7"); rpc = supa.rpc; account = await import("../net/account.js?v=2.0.7"); }
   catch { body.innerHTML = `<div class="notice notice-warn">${icon("alert")}<div>Can't reach the server right now.</div></div>`; return; }
 
   const me = await account.me({ fresh: true }).catch(() => null);
