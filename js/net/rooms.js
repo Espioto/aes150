@@ -15,8 +15,8 @@
 //     send() is throttled to 5 messages/s (queued, never dropped); messages should be < 1 KB.
 //     onStatus: "joined" | "error" | "closed" | "full"
 // Channel "room:<CODE>", broadcast { self:false }, presence key = profile id, presence payload { u, ready, spec }.
-import { rpc, client, requireFeature, NetError } from "./supa.js?v=2.0.5";
-import { me as getMe } from "./account.js?v=2.0.5";
+import { rpc, client, requireFeature, NetError } from "./supa.js?v=2.0.6";
+import { me as getMe } from "./account.js?v=2.0.6";
 
 const CODE_RE = /^[A-HJ-NP-Z2-9]{5}$/;
 export const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);

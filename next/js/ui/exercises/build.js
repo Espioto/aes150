@@ -1,5 +1,5 @@
 // Build the answer. mode "chips": toggle the right points (long / list items). mode "words": tap words in order.
-import { el, markEl } from "./_util.js?v=2.0.5";
+import { el, markEl } from "./_util.js?v=2.0.6";
 export function render(ctx) { return ctx.ex.data.mode === "chips" ? chips(ctx) : words(ctx); }
 function chips({ root, ex, setReady }) {
   const d = ex.data; const picked = new Set();
@@ -15,7 +15,14 @@ function chips({ root, ex, setReady }) {
     focus() { btns[0] && btns[0].focus(); },
     key(e) { const i = btns.indexOf(document.activeElement); if (i < 0) return false; if (e.key === "ArrowDown" && btns[i + 1]) { btns[i + 1].focus(); return true; } if (e.key === "ArrowUp" && btns[i - 1]) { btns[i - 1].focus(); return true; } return false; },
     response: () => ({ picked: [...picked] }),
-    reveal() { btns.forEach((b, i) => { b.disabled = true; const c = d.chips[i]; if (c.ok) markEl(b, picked.has(i), picked.has(i) ? "Right" : "Missed"); else if (picked.has(i)) markEl(b, false, "Not one of them"); }); },
+    reveal() {
+      const got = [...picked].filter(i => d.chips[i].ok).length, enough = got >= Math.min(d.pick || Infinity, d.chips.filter(c => c.ok).length);
+      btns.forEach((b, i) => { b.disabled = true; const c = d.chips[i];
+        if (c.ok && picked.has(i)) markEl(b, true, "Right");
+        else if (c.ok && enough) { markEl(b, true, "Also right"); b.classList.add("also"); }
+        else if (c.ok) markEl(b, false, "Missed");
+        else if (picked.has(i)) markEl(b, false, "Not one of them"); });
+    },
   };
 }
 function words({ root, ex, setReady }) {

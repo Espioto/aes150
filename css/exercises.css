@@ -225,3 +225,6 @@ html.reduce-motion .ex.nudge { animation: none; }
 .sort-ghost { font-size: var(--fs-xs); padding: 6px 10px; }
 .sort-ghost .tile-t { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 @media (max-width: 520px) { .sort-box-h { font-size: var(--fs-xs); padding: 6px 8px; gap: 6px; } .sort-drop { padding: 6px; } }
+
+/* build chips: a correct option the player did not need to pick (any-N lists) */
+.ex .opt.also { border-style: dashed; opacity: .8; }

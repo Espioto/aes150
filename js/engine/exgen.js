@@ -8,10 +8,10 @@
 // Exercise = { type, grade:"recog"|"assist"|"recall", itemIds:[…], seed, prompt, data:{ ask, … }, secs }
 // Response shapes: mc/picmc {choice} · tf {value} · match {pairs:{leftKey:rightKey}} · sort {placed:[bucketIdx…]}
 //   order {order:[key…]} · cloze {fills:[text…]} · build {picked:[chipIdx…]} | {tokens:[tokenIdx…]} · typed/pictyped/list/outline {text}
-import { ITEMS } from "../../data/index.js?v=2.0.5";
-import * as J from "./judge.js?v=2.0.5";
-import { makeRng } from "./rng.js?v=2.0.5";
-import { isScorable } from "./scorable.js?v=2.0.5";
+import { ITEMS } from "../../data/index.js?v=2.0.6";
+import * as J from "./judge.js?v=2.0.6";
+import { makeRng } from "./rng.js?v=2.0.6";
+import { isScorable } from "./scorable.js?v=2.0.6";
 
 export const TYPES = ["mc", "tf", "match", "sort", "picmc", "order", "cloze", "build", "typed", "list", "outline", "pictyped"];
 export const GRADE = { mc: "recog", tf: "recog", match: "recog", sort: "recog", picmc: "recog", order: "assist", cloze: "assist", build: "assist", typed: "recall", list: "recall", outline: "recall", pictyped: "recall" };
@@ -371,13 +371,15 @@ const GEN = {
       const right = item.kp.length > 4 ? r.sample(item.kp, 4) : item.kp;
       const wrong = r.sample(item.distract, Math.min(3, item.distract.length));
       const chips = r.shuffle([...right.map(k => ({ t: k.t, ok: true })), ...wrong.map(t => ({ t, ok: false }))]);
-      return { prompt: item.q, data: { ask: `Pick the ${right.length} right points`, mode: "chips", chips, pick: right.length } };
+      const pick = Math.min(item.need || right.length, right.length);
+      return { prompt: item.q, data: { ask: pick < right.length ? `Pick any ${pick} right points — more than ${pick} are right, any ${pick} count` : `Pick the ${right.length} right points`, mode: "chips", chips, pick, total: right.length } };
     }
     if (item.type === "list") {
       const nm = nonMembers(item, bank, r, 3); if (nm.length < 2) return null;
       const right = item.parts.length > 5 ? r.sample(item.parts, 5) : item.parts;
       const chips = r.shuffle([...right.map(p => ({ t: p[0], ok: true })), ...nm.map(t => ({ t, ok: false }))]);
-      return { prompt: item.q, data: { ask: `Pick all ${right.length} that belong`, mode: "chips", chips, pick: right.length } };
+      const pick = Math.min(item.need || right.length, right.length);
+      return { prompt: item.q, data: { ask: pick < right.length ? `Pick any ${pick} that belong — more than ${pick} are right, any ${pick} count` : `Pick all ${right.length} that belong`, mode: "chips", chips, pick, total: right.length } };
     }
     const ans = words(ansText(item)); if (ans.length < 2 || ans.length > 7) return null;
     const decoyPool = uniqBy(distractors(item, bank, r, 3).flatMap(words).filter(w => !ans.some(a => nrm(a) === nrm(w))), nrm);
@@ -439,7 +441,7 @@ export function grade(ex, resp = {}, opts = {}) {
     }
     case "cloze": { const f = resp.fills || []; const wrong = d.blanks.map((b, i) => nrm(f[i]) === nrm(b) ? -1 : i).filter(i => i >= 0); return { ...all(!wrong.length), detail: { wrong } }; }
     case "build": {
-      if (d.mode === "chips") { const p = new Set(resp.picked || []); const ok = d.chips.every((c, i) => c.ok === p.has(i)); return { ...all(ok), detail: { picked: [...p] } }; }
+      if (d.mode === "chips") { const p = new Set(resp.picked || []); const nRight = [...p].filter(i => d.chips[i] && d.chips[i].ok).length; const ok = [...p].every(i => d.chips[i] && d.chips[i].ok) && nRight >= Math.min(d.pick || Infinity, d.chips.filter(c => c.ok).length); return { ...all(ok), detail: { picked: [...p] } }; }
       const built = (resp.tokens || []).map(i => d.tokens[i]); const ok = nrm(built.join(" ")) === nrm(d.answer.join(" "));
       return { ...all(ok), detail: { built } };
     }
@@ -490,7 +492,7 @@ export function reveal(ex, opts = {}) {
     case "sort": return { main: "", lines: d.buckets.map((b, bi) => `${b}: ${d.cards.filter(c => c.b === bi).map(c => c.t).join(" · ")}`) };
     case "order": { const byK = Object.fromEntries(d.rows.map(x => [x.k, x])); return { main: "", lines: d.answer.map((k, i) => `${i + 1}. ${byK[k].t}${byK[k].y ? ` (${byK[k].y})` : ""}`) }; }
     case "cloze": return { main: d.segs.map(s => typeof s === "string" ? s : d.blanks[s.b]).join(""), lines: [] };
-    case "build": return d.mode === "chips" ? { main: "", lines: d.chips.filter(c => c.ok).map(c => c.t) } : { main: d.answer.join(" "), lines: [] };
+    case "build": return d.mode === "chips" ? { main: d.pick < d.chips.filter(c => c.ok).length ? `Any ${d.pick} of these ${d.chips.filter(c => c.ok).length} count:` : "", lines: d.chips.filter(c => c.ok).map(c => c.t) } : { main: d.answer.join(" "), lines: [] };
     case "list": return { main: it.a, lines: [`Any ${d.need} of the ${d.total} count.`] };
     case "outline": return { main: it.a, lines: it.kp.map(k => k.t) };
     default: return { main: it ? it.a : "", lines: [] };

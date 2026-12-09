@@ -1,8 +1,8 @@
 // #/unclear — every flagged answer, grouped by state, with notes, sources and report counts (PLAN §2.6). Owner: F1.
-import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.5";
-import * as store from "../store.js?v=2.0.5";
-import { esc, icon, deckTag, flagInfo, sourceLine, emptyState, isScorable, noScoreBadge } from "../ui/components.js?v=2.0.5";
-import { openDisagree, disagreeCounts } from "../ui/modals.js?v=2.0.5";
+import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.6";
+import * as store from "../store.js?v=2.0.6";
+import { esc, icon, deckTag, flagInfo, sourceLine, emptyState, isScorable, noScoreBadge } from "../ui/components.js?v=2.0.6";
+import { openDisagree, disagreeCounts } from "../ui/modals.js?v=2.0.6";
 
 export const title = "Unclear answers";
 const GROUPS = [
