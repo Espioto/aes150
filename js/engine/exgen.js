@@ -8,10 +8,10 @@
 // Exercise = { type, grade:"recog"|"assist"|"recall", itemIds:[…], seed, prompt, data:{ ask, … }, secs }
 // Response shapes: mc/picmc {choice} · tf {value} · match {pairs:{leftKey:rightKey}} · sort {placed:[bucketIdx…]}
 //   order {order:[key…]} · cloze {fills:[text…]} · build {picked:[chipIdx…]} | {tokens:[tokenIdx…]} · typed/pictyped/list/outline {text}
-import { ITEMS } from "../../data/index.js?v=2.0.7";
-import * as J from "./judge.js?v=2.0.7";
-import { makeRng } from "./rng.js?v=2.0.7";
-import { isScorable } from "./scorable.js?v=2.0.7";
+import { ITEMS } from "../../data/index.js?v=2.0.8";
+import * as J from "./judge.js?v=2.0.8";
+import { makeRng } from "./rng.js?v=2.0.8";
+import { isScorable } from "./scorable.js?v=2.0.8";
 
 export const TYPES = ["mc", "tf", "match", "sort", "picmc", "order", "cloze", "build", "typed", "list", "outline", "pictyped"];
 export const GRADE = { mc: "recog", tf: "recog", match: "recog", sort: "recog", picmc: "recog", order: "assist", cloze: "assist", build: "assist", typed: "recall", list: "recall", outline: "recall", pictyped: "recall" };
@@ -106,7 +106,14 @@ function clozeFromWhy(item) {
     const cased = J.findCased(item.why, m);
     if (!cased) continue;
     const at = item.why.indexOf(cased); if (at < 0) continue;
-    return { before: item.why.slice(0, at), blank: cased, after: item.why.slice(at + cased.length) };
+    // keep only the sentence holding the answer, minus "Slide 12:" style prefixes, and require real context around the blank
+    const w = item.why; let s0 = 0, s1 = w.length;
+    for (const m of w.matchAll(/[.!?][”"’)]?\s+(?=[A-Z“"(])/g)) { if (m.index + m[0].length <= at) s0 = m.index + m[0].length; else if (m.index >= at + cased.length) { s1 = m.index + 1; break; } }
+    let before = w.slice(s0, at), after = w.slice(at + cased.length, s1);
+    before = before.replace(/^\s*(Slides?\s+[\d,\s–-]+(?:'s)?(?:\s+(?:scanned\s+)?note)?(?:\s+says?)?\s*[:.—-]?\s*)/i, "");
+    const ctx = (before + " " + after).replace(/[^A-Za-z\s]/g, " ").split(/\s+/).filter(x => x.length > 2 && !/^(the|and|was|were|that|this|for|with|its|his|her|slide|slides|note|says|prints)$/i.test(x));
+    if (ctx.length < 5) continue;
+    return { before, blank: cased, after };
   }
   return null;
 }
@@ -160,7 +167,7 @@ export function capabilities(item, opts = {}) {
     if (item.cloze) s.add("cloze");
   } else if (item.type === "list") {
     const nm = nonMembers(item, bank, null, 3).length;
-    s.add("list"); s.add("cloze");
+    s.add("list"); if (item.cloze) s.add("cloze");
     if (item.parts.length >= 3 && nm >= 1) s.add("mc"); else if (nm >= 3) s.add("mc");
     if ((item.tf && item.tf.length) || nm >= 1) s.add("tf");
     if (nm >= 2) { s.add("sort"); s.add("build"); }
@@ -337,25 +344,13 @@ const GEN = {
   },
   cloze(item, _items, r, bank) {
     let segs, blanks, extra = [];
-    if (item.cloze && (r.chance(0.7) || item.type === "short")) { ({ segs, blanks } = parseCloze(item.cloze)); extra = item.type === "list" || item.type === "long" ? nonMembers(item, bank, r, 3) : distractors(item, bank, r, 3); }
+    if (item.cloze && (item.type === "short" || item.type === "list" || r.chance(0.7))) { ({ segs, blanks } = parseCloze(item.cloze)); extra = item.type === "list" || item.type === "long" ? nonMembers(item, bank, r, 3) : distractors(item, bank, r, 3); }
     else if (single(item)) {
       const w = clozeFromWhy(item); if (!w) return null;
       segs = [w.before, { b: 0 }, w.after].filter(x => x !== ""); blanks = [w.blank]; extra = distractors(item, bank, r, 3);
       if (extra.length < 2) return null;
     } else if (item.type === "list") {
-      const a = String(item.a); const firsts = item.parts.map(p => p[0]);
-      const hits = firsts.map(f => ({ f, at: a.toLowerCase().indexOf(f.toLowerCase()) })).filter(h => h.at >= 0).sort((x, y) => x.at - y.at);
-      const pick = new Set(r.sample(hits, Math.min(4, hits.length)).map(h => h.f));
-      if (hits.length >= 2) {
-        segs = []; blanks = []; let last = 0;
-        for (const h of hits) { if (!pick.has(h.f) || h.at < last) continue; segs.push(a.slice(last, h.at)); segs.push({ b: blanks.length }); blanks.push(a.substr(h.at, h.f.length)); last = h.at + h.f.length; }
-        segs.push(a.slice(last)); segs = segs.filter(x => x !== "");
-      } else {
-        const need = Math.min(item.need || item.parts.length, 4);
-        const ps = r.sample(item.parts, need).map(p => p[0]);
-        segs = []; blanks = []; ps.forEach((p, x) => { if (x) segs.push(x === ps.length - 1 ? " and " : ", "); segs.push({ b: blanks.length }); blanks.push(p); });
-      }
-      extra = nonMembers(item, bank, r, 3);
+      return null;   // bare list answers make order-free blanks with no sentence around them: Build/Sort/Type the list cover these
     } else if (item.type === "long") {
       let kps = kpWithDetail(item); if (kps.length < 2) return null;
       kps = r.sample(kps, Math.min(3, kps.length));
@@ -364,7 +359,8 @@ const GEN = {
       extra = r.sample(item.distract, Math.min(3, item.distract.length)).map(d => splitKp(d).head);
     } else return null;
     const bank2 = uniqBy([...blanks, ...extra.slice(0, blanks.length > 2 ? 2 : 3)], nrm);
-    return { prompt: item.q, data: { ask: "Fill each blank from the word bank", segs, blanks, bank: r.shuffle(bank2), ...(item.type === "pic" && item.img ? { img: item.img, alt: item.alt } : {}) } };
+    const anyOrder = clozeGroups({ segs }).some(g => g.length > 1);
+    return { prompt: item.q, data: { ask: anyOrder ? "Fill each blank from the word bank — items in a list can go in any order" : "Fill each blank from the word bank", segs, blanks, bank: r.shuffle(bank2), ...(item.type === "pic" && item.img ? { img: item.img, alt: item.alt } : {}) } };
   },
   build(item, _items, r, bank) {
     if (item.type === "long") {
@@ -409,6 +405,28 @@ const GEN = {
 
 // ---------------------------------------------------------------- grade / solve / reveal
 const itemOf = (id, opts) => index(bankOf(opts)).byId[id] || (opts && opts.byId && opts.byId[id]);
+/** Groups of blank indices that are interchangeable: consecutive blanks separated only by ", " / " and " / "; " / " or ". */
+export function clozeGroups(d) {
+  const groups = []; let cur = [], gap = true;
+  for (const s of d.segs) {
+    if (typeof s === "string") { if (!/^\s*(,|;|,?\s+and|,?\s+or|&)\s*$/i.test(s)) { if (cur.length) groups.push(cur); cur = []; } continue; }
+    cur.push(s.b);
+  }
+  if (cur.length) groups.push(cur);
+  return groups;
+}
+/** wrong blank indices, letting blanks in the same interchangeable group be filled in any order */
+function clozeWrong(d, f) {
+  const wrong = [];
+  for (const g of clozeGroups(d)) {
+    if (g.length < 2) { for (const i of g) if (nrm(f[i]) !== nrm(d.blanks[i])) wrong.push(i); continue; }
+    const pool = g.map(i => nrm(d.blanks[i]));
+    const ok = new Set();
+    for (const i of g) { const k = pool.indexOf(nrm(f[i])); if (k >= 0) { pool.splice(k, 1); ok.add(i); } }
+    for (const i of g) if (!ok.has(i)) wrong.push(i);
+  }
+  return wrong.sort((x, y) => x - y);
+}
 export function grade(ex, resp = {}, opts = {}) {
   const d = ex.data, g = ex.grade, ids = ex.itemIds;
   const all = ok => ({ ok, items: ids.map(id => ({ id, ok, slip: false, grade: g, fixes: [] })), fixes: [], detail: {} });
@@ -439,7 +457,7 @@ export function grade(ex, resp = {}, opts = {}) {
       }
       return { ...all(!wrongPos.length), detail: { wrongPos } };
     }
-    case "cloze": { const f = resp.fills || []; const wrong = d.blanks.map((b, i) => nrm(f[i]) === nrm(b) ? -1 : i).filter(i => i >= 0); return { ...all(!wrong.length), detail: { wrong } }; }
+    case "cloze": { const f = resp.fills || []; const wrong = clozeWrong(d, f); return { ...all(!wrong.length), detail: { wrong } }; }
     case "build": {
       if (d.mode === "chips") { const p = new Set(resp.picked || []); const nRight = [...p].filter(i => d.chips[i] && d.chips[i].ok).length; const ok = [...p].every(i => d.chips[i] && d.chips[i].ok) && nRight >= Math.min(d.pick || Infinity, d.chips.filter(c => c.ok).length); return { ...all(ok), detail: { picked: [...p] } }; }
       const built = (resp.tokens || []).map(i => d.tokens[i]); const ok = nrm(built.join(" ")) === nrm(d.answer.join(" "));

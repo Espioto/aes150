@@ -1,5 +1,5 @@
 // #/ranks — leaderboard (Everyone / Friends · Mastery / XP · my row pinned). Owner: B1.  PLAN §2.2, §5.4
-import { esc, icon, emptyState } from "../ui/components.js?v=2.0.7";
+import { esc, icon, emptyState } from "../ui/components.js?v=2.0.8";
 
 export const title = "Leaderboard";
 
@@ -34,9 +34,9 @@ export async function render(el, ctx) {
   };
 
   let social, account;
-  try { [social, account] = await Promise.all([import("../net/social.js?v=2.0.7"), import("../net/account.js?v=2.0.7")]); }
+  try { [social, account] = await Promise.all([import("../net/social.js?v=2.0.8"), import("../net/account.js?v=2.0.8")]); }
   catch { body.innerHTML = offline("Can't reach the server right now. Studying works offline."); return; }
-  const { errorText } = await import("../net/supa.js?v=2.0.7");
+  const { errorText } = await import("../net/supa.js?v=2.0.8");
 
   async function load(fresh = false) {
     paintCtl();
@@ -46,7 +46,7 @@ export async function render(el, ctx) {
       if (!alive) return;
       who.innerHTML = me ? "" : `<div class="notice notice-info">${icon("user")}<div class="grow">Pick a username to appear on the leaderboard and add friends. Studying doesn't need one.</div><button class="btn btn-secondary btn-sm" type="button" id="lb-pick">Pick a username</button></div>`;
       const pick = who.querySelector("#lb-pick");
-      if (pick) pick.onclick = async () => { const m = await import("../ui/modals.js?v=2.0.7"); m.openOnboarding(); };
+      if (pick) pick.onclick = async () => { const m = await import("../ui/modals.js?v=2.0.8"); m.openOnboarding(); };
       if (scope === "friends" && !me) { body.innerHTML = emptyState({ icon: "users", title: "Friends need a username", text: "Pick a username, then add classmates by theirs." }); return; }
       const res = await social.leaderboard({ scope, metric, limit: 100, fresh });
       if (!alive) return;

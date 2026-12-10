@@ -2,14 +2,14 @@
 // 6 pairs face-up in two columns; select a clue then its answer (either order); the clock counts up, +2 s per miss.
 // Deck picker; "Long answers" pairs key-point keywords with their details. Best time per deck and mode.
 // Keyboard: Tab or arrow keys move between cards (←/→ switch columns), Enter/Space selects, Esc clears the selection.
-import { BY_ID } from "../../data/index.js?v=2.0.7";
-import * as store from "../store.js?v=2.0.7";
-import { ansText } from "../engine/exgen.js?v=2.0.7";
-import { judge } from "../engine/judge.js?v=2.0.7";
-import { makeRng } from "../engine/rng.js?v=2.0.7";
-import { esc, icon, announce, h } from "../ui/components.js?v=2.0.7";
+import { BY_ID } from "../../data/index.js?v=2.0.8";
+import * as store from "../store.js?v=2.0.8";
+import { ansText } from "../engine/exgen.js?v=2.0.8";
+import { judge } from "../engine/judge.js?v=2.0.8";
+import { makeRng } from "../engine/rng.js?v=2.0.8";
+import { esc, icon, announce, h } from "../ui/components.js?v=2.0.8";
 import { POOL, ensureCss, prefs, onKeys, deckSeg, choiceSeg, weightedOrder, recordResults, finishXp, showResults,
-  gameHead, stat, fmtTenths, norm, deckShort, DECK_IDS } from "./play.js?v=2.0.7";
+  gameHead, stat, fmtTenths, norm, deckShort, DECK_IDS } from "./play.js?v=2.0.8";
 
 export const title = "Match-Up";
 const PAIRS = 6, PENALTY = 2000;

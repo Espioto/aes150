@@ -9,6 +9,7 @@ export default [
  { id:"d7-902", deck:"D7", topic:"d7.defense", type:"list", cl:"cartwright", cat:"term",
    q:"Name Dr. Cartwright's 2 “diseases” particular to African Americans.",
    a:"Drapetomania and Dysaesthesia Aethiopica", parts:[["Drapetomania"],["Dysaesthesia Aethiopica","Dysaethesia Aethiopica","Dysaesthesia Ethiopica"]], need:2,
+   cloze:"Cartwright's two “diseases” were {{Drapetomania}} and {{Dysaesthesia Aethiopica}}.",
    why:"Drapetomania was the “disease” that made slaves run away; Dysaesthesia Aethiopica was “rascality.” The slide prints “Dysaethesia”; both spellings are accepted.",
    src:{slides:["D7:6"]}, conf:"ok" },
  { id:"d7-903", deck:"D7", topic:"d7.defense", type:"long", cl:"southdefense", cat:"other", essay:"south",
