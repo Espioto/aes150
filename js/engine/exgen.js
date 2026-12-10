@@ -8,10 +8,10 @@
 // Exercise = { type, grade:"recog"|"assist"|"recall", itemIds:[…], seed, prompt, data:{ ask, … }, secs }
 // Response shapes: mc/picmc {choice} · tf {value} · match {pairs:{leftKey:rightKey}} · sort {placed:[bucketIdx…]}
 //   order {order:[key…]} · cloze {fills:[text…]} · build {picked:[chipIdx…]} | {tokens:[tokenIdx…]} · typed/pictyped/list/outline {text}
-import { ITEMS } from "../../data/index.js?v=2.0.8";
-import * as J from "./judge.js?v=2.0.8";
-import { makeRng } from "./rng.js?v=2.0.8";
-import { isScorable } from "./scorable.js?v=2.0.8";
+import { ITEMS } from "../../data/index.js?v=2.0.9";
+import * as J from "./judge.js?v=2.0.9";
+import { makeRng } from "./rng.js?v=2.0.9";
+import { isScorable } from "./scorable.js?v=2.0.9";
 
 export const TYPES = ["mc", "tf", "match", "sort", "picmc", "order", "cloze", "build", "typed", "list", "outline", "pictyped"];
 export const GRADE = { mc: "recog", tf: "recog", match: "recog", sort: "recog", picmc: "recog", order: "assist", cloze: "assist", build: "assist", typed: "recall", list: "recall", outline: "recall", pictyped: "recall" };
@@ -145,6 +145,8 @@ function companionsFor(type, item, bank, opts) {
 }
 const MATCH_OK = (a, b) => nrm(a.label) !== nrm(b.label) && nrm(ansText(a)) !== nrm(ansText(b)) && !J.judge(a, ansText(b)).ok && !J.judge(b, ansText(a)).ok;
 
+/** true when the exam question only asks for some of the listed answers ("name 4 of the 6") */
+export const partial = it => it.type === "list" ? (it.need || it.parts.length) < it.parts.length : it.type === "long" ? (it.need || it.kp.length) < it.kp.length : false;
 // ---------------------------------------------------------------- capabilities
 export function capabilities(item, opts = {}) {
   const bank = bankOf(opts);
@@ -168,13 +170,14 @@ export function capabilities(item, opts = {}) {
   } else if (item.type === "list") {
     const nm = nonMembers(item, bank, null, 3).length;
     s.add("list"); if (item.cloze) s.add("cloze");
-    if (item.parts.length >= 3 && nm >= 1) s.add("mc"); else if (nm >= 3) s.add("mc");
+    // "Which is NOT one?" and Sort both need every listed answer, so only when the question asks for all of them
+    if (!partial(item) && item.parts.length >= 3 && nm >= 1) s.add("mc"); else if (nm >= 3) s.add("mc");
     if ((item.tf && item.tf.length) || nm >= 1) s.add("tf");
-    if (nm >= 2) { s.add("sort"); s.add("build"); }
+    if (nm >= 2) { if (!partial(item)) s.add("sort"); s.add("build"); }
     if (item.label && countUpTo(decks("match", item, bank, opts), o => MATCH_OK(item, o), 3) >= 3) s.add("match");
     if (item.img) { s.add("pictyped"); }
   } else if (item.type === "long") {
-    s.add("outline"); s.add("build"); s.add("mc"); s.add("tf"); s.add("sort");
+    s.add("outline"); s.add("build"); s.add("mc"); s.add("tf"); if (!partial(item)) s.add("sort");
     if (kpWithDetail(item).length >= 3) s.add("match");
     if (kpWithDetail(item).length >= 2 || item.cloze) s.add("cloze");
   }
@@ -208,7 +211,7 @@ const GEN = {
     }
     if (item.type === "list") {
       const nm = nonMembers(item, bank, r, 3);
-      if (item.parts.length >= 3 && nm.length >= 1) {
+      if (!partial(item) && item.parts.length >= 3 && nm.length >= 1) {
         const ins = r.sample(item.parts, 3).map(p => p[0]); const odd = nm[0];
         const opts = r.shuffle([...ins, odd]);
         return { prompt: item.q, data: { ask: "Three of these are correct answers. Which one is NOT?", lead: true, options: opts, answer: opts.indexOf(odd), form: "not" } };
@@ -285,6 +288,7 @@ const GEN = {
   },
   sort(item, items, r, bank, opts) {
     if (item.type === "list" || item.type === "long") {
+      if (partial(item)) return null;
       const ins = item.type === "list" ? item.parts.map(p => p[0]) : item.kp.map(kpHead);
       const nm = item.type === "list" ? nonMembers(item, bank, r, 4) : r.sample(item.distract, Math.min(4, item.distract.length)).map(d => splitKp(d).head);
       if (nm.length < 2) return null;
@@ -344,7 +348,17 @@ const GEN = {
   },
   cloze(item, _items, r, bank) {
     let segs, blanks, extra = [];
-    if (item.cloze && (item.type === "short" || item.type === "list" || r.chance(0.7))) { ({ segs, blanks } = parseCloze(item.cloze)); extra = item.type === "list" || item.type === "long" ? nonMembers(item, bank, r, 3) : distractors(item, bank, r, 3); }
+    let groups = null, given = false;
+    if (item.cloze && (item.type === "short" || item.type === "list" || r.chance(0.7))) {
+      ({ segs, blanks } = parseCloze(item.cloze)); extra = item.type === "list" || item.type === "long" ? nonMembers(item, bank, r, 3) : distractors(item, bank, r, 3);
+      const need = item.type === "list" ? Math.min(item.need || blanks.length, blanks.length) : blanks.length;
+      if (need < blanks.length) {           // "name 3 of the 4": fill some in, so only `need` blanks are asked
+        const g0 = clozeGroups({ segs }); const show = new Set(r.sample(blanks.map((_, i) => i), blanks.length - need));
+        const map = {}; const nb = []; const ns = [];
+        for (const sg of segs) { if (typeof sg === "string" || show.has(sg.b)) { const t = typeof sg === "string" ? sg : blanks[sg.b]; if (typeof ns[ns.length - 1] === "string") ns[ns.length - 1] += t; else ns.push(t); } else { map[sg.b] = nb.length; ns.push({ b: nb.length }); nb.push(blanks[sg.b]); } }
+        groups = g0.map(g => g.filter(i => !show.has(i)).map(i => map[i])).filter(g => g.length); segs = ns; blanks = nb; given = true;
+      }
+    }
     else if (single(item)) {
       const w = clozeFromWhy(item); if (!w) return null;
       segs = [w.before, { b: 0 }, w.after].filter(x => x !== ""); blanks = [w.blank]; extra = distractors(item, bank, r, 3);
@@ -359,8 +373,8 @@ const GEN = {
       extra = r.sample(item.distract, Math.min(3, item.distract.length)).map(d => splitKp(d).head);
     } else return null;
     const bank2 = uniqBy([...blanks, ...extra.slice(0, blanks.length > 2 ? 2 : 3)], nrm);
-    const anyOrder = clozeGroups({ segs }).some(g => g.length > 1);
-    return { prompt: item.q, data: { ask: anyOrder ? "Fill each blank from the word bank — items in a list can go in any order" : "Fill each blank from the word bank", segs, blanks, bank: r.shuffle(bank2), ...(item.type === "pic" && item.img ? { img: item.img, alt: item.alt } : {}) } };
+    const anyOrder = (groups || clozeGroups({ segs })).some(g => g.length > 1);
+    return { prompt: item.q, data: { ask: (given ? "Some are filled in for you. " : "") + (anyOrder ? "Fill each blank from the word bank — items in a list can go in any order" : "Fill each blank from the word bank"), segs, blanks, ...(groups ? { groups } : {}), bank: r.shuffle(bank2), ...(item.type === "pic" && item.img ? { img: item.img, alt: item.alt } : {}) } };
   },
   build(item, _items, r, bank) {
     if (item.type === "long") {
@@ -418,7 +432,7 @@ export function clozeGroups(d) {
 /** wrong blank indices, letting blanks in the same interchangeable group be filled in any order */
 function clozeWrong(d, f) {
   const wrong = [];
-  for (const g of clozeGroups(d)) {
+  for (const g of (d.groups || clozeGroups(d))) {
     if (g.length < 2) { for (const i of g) if (nrm(f[i]) !== nrm(d.blanks[i])) wrong.push(i); continue; }
     const pool = g.map(i => nrm(d.blanks[i]));
     const ok = new Set();
@@ -460,7 +474,9 @@ export function grade(ex, resp = {}, opts = {}) {
     case "cloze": { const f = resp.fills || []; const wrong = clozeWrong(d, f); return { ...all(!wrong.length), detail: { wrong } }; }
     case "build": {
       if (d.mode === "chips") { const p = new Set(resp.picked || []); const nRight = [...p].filter(i => d.chips[i] && d.chips[i].ok).length; const ok = [...p].every(i => d.chips[i] && d.chips[i].ok) && nRight >= Math.min(d.pick || Infinity, d.chips.filter(c => c.ok).length); return { ...all(ok), detail: { picked: [...p] } }; }
-      const built = (resp.tokens || []).map(i => d.tokens[i]); const ok = nrm(built.join(" ")) === nrm(d.answer.join(" "));
+      const built = (resp.tokens || []).map(i => d.tokens[i]); const bt = nrm(built.join(" ")), at = nrm(d.answer.join(" "));
+      const sw = at.split(" and "); const it = itemOf(ids[0], opts);
+      const ok = bt === at || (sw.length === 2 && bt === `${sw[1]} and ${sw[0]}`) || (built.length === d.answer.length && !!it && J.judge(it, built.join(" ")).ok);
       return { ...all(ok), detail: { built } };
     }
     case "typed": case "pictyped": case "list": case "outline": {

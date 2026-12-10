@@ -2,10 +2,10 @@
 // spelling · one-line why · source line · flag note · Next (Enter) · I was right · Disagree?
 // Spelling slip: amber panel "Right — but spelling counts on the exam. Type it exactly:" — Next unlocks when it matches.
 //   showResult(el, { exercise, result, onNext, onOverride(ids) → void|Promise, bank, autoAdvanceMs }) → { el, destroy(), next() }
-import * as X from "../engine/exgen.js?v=2.0.8";
-import * as J from "../engine/judge.js?v=2.0.8";
-import { BY_ID, examName, askedLabel } from "../../data/index.js?v=2.0.8";
-import { el, esc, svg, INPUT_ATTRS } from "./exercises/_util.js?v=2.0.8";
+import * as X from "../engine/exgen.js?v=2.0.9";
+import * as J from "../engine/judge.js?v=2.0.9";
+import { BY_ID, examName, askedLabel } from "../../data/index.js?v=2.0.9";
+import { el, esc, svg, INPUT_ATTRS } from "./exercises/_util.js?v=2.0.9";
 
 const FLAG = it => !it || !it.conf || it.conf === "ok" ? null
   : it.conf === "unclear" ? "Unclear answer" : it.confKind === "conflict" ? "Slides disagree" : it.confKind === "offslide" ? "Not in the slides" : "Double-check this";
@@ -127,7 +127,7 @@ export function showResult(host, { exercise: ex, result, onNext, onOverride, ban
   async function disagree() {
     const it = (wrongIds.length && BY_ID[wrongIds[0]]) || primary;
     try {
-      const m = await import("./modals.js?v=2.0.8");
+      const m = await import("./modals.js?v=2.0.9");
       if (m && typeof m.openDisagree === "function") {
         await m.openDisagree(it, { exercise: ex.type, shownAnswer: main || (rv.lines || []).join("; ") || (it && it.a) });
         // the modal hands focus back to "Disagree?"; move it to Next (or the retype box) so Enter continues the round
@@ -143,9 +143,8 @@ export function showResult(host, { exercise: ex, result, onNext, onOverride, ban
     if (document.querySelector(".modal-backdrop")) return;
     if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
     const t = e.target;
-    if (t && t !== nextBtn && t !== document.body && /^(BUTTON|A|SELECT)$/.test(t.tagName)) return;   // other buttons keep their own Enter
-    if (t && t.tagName === "TEXTAREA") return;
-    e.preventDefault(); next();
+    if (t && /^(TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    e.preventDefault(); e.stopPropagation(); next();                // Enter only ever means Next here
   }
   // attach the key handler after the Enter that submitted the answer has finished
   setTimeout(() => { if (!done) document.addEventListener("keydown", onKey, true); }, 0);

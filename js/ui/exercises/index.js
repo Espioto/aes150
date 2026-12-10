@@ -1,14 +1,14 @@
 // Exercise mount point (contract §6.2) — used by Learn (F2), games (F3), multiplayer (M1).
 //   mount(el, exercise, { mode:"learn"|"game"|"mp", onDone(result), allowDontKnow, timerSecs, showActions, bank }) → { destroy(), check(), giveUp(), el }
 //   result = { items:[{ id, ok, slip, grade, fixes }], ms, gaveUp, response, graded, exercise }
-// Keyboard (§2.7): Enter = Check (when focus is not on an answer tile) · MC 1-4 · True/False T/F · match/sort/order/cloze per renderer.
+// Keyboard (§2.7): Enter = Check, always (Space/click select tiles) · MC 1-4 · True/False T/F · match/sort/order/cloze per renderer.
 // The renderer marks right/wrong on its own elements after Check; the caller shows the feedback panel.
-import * as X from "../../engine/exgen.js?v=2.0.8";
-import { el, esc, taskHtml } from "./_util.js?v=2.0.8";
+import * as X from "../../engine/exgen.js?v=2.0.9";
+import { el, esc, taskHtml } from "./_util.js?v=2.0.9";
 export { taskHtml };
-import * as mc from "./mc.js?v=2.0.8"; import * as tf from "./tf.js?v=2.0.8"; import * as match from "./match.js?v=2.0.8"; import * as sort from "./sort.js?v=2.0.8";
-import * as order from "./order.js?v=2.0.8"; import * as cloze from "./cloze.js?v=2.0.8"; import * as build from "./build.js?v=2.0.8"; import * as typed from "./typed.js?v=2.0.8";
-import * as list from "./list.js?v=2.0.8"; import * as outline from "./outline.js?v=2.0.8"; import * as pic from "./pic.js?v=2.0.8";
+import * as mc from "./mc.js?v=2.0.9"; import * as tf from "./tf.js?v=2.0.9"; import * as match from "./match.js?v=2.0.9"; import * as sort from "./sort.js?v=2.0.9";
+import * as order from "./order.js?v=2.0.9"; import * as cloze from "./cloze.js?v=2.0.9"; import * as build from "./build.js?v=2.0.9"; import * as typed from "./typed.js?v=2.0.9";
+import * as list from "./list.js?v=2.0.9"; import * as outline from "./outline.js?v=2.0.9"; import * as pic from "./pic.js?v=2.0.9";
 
 const R = { mc, picmc: pic, tf, match, sort, order, cloze, build, typed, pictyped: pic, list, outline };
 export const NAMES = X.NAMES;
@@ -83,11 +83,8 @@ export function mount(host, exercise, opts = {}) {
     if (e.isComposing) return;
     if (api.key && api.key(e) === true) { e.preventDefault(); return; }
     if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
-      const t = e.target;
-      const onTile = t && t.closest && t.closest(".ex-body") && (t.tagName === "BUTTON" || t.getAttribute("role") === "button");
-      if (onTile && !e.ctrlKey && !e.metaKey) return;                  // let the tile handle Enter (select)
-      if (t && t.tagName === "BUTTON" && !t.closest(".ex-body") && t !== checkBtn) return;   // I don't know etc.
-      e.preventDefault(); check();
+      // Enter only ever means Check: it never selects a tile or presses another button (use Space or click for those)
+      e.preventDefault(); e.stopPropagation(); check();
     }
   }
   document.addEventListener("keydown", onKey, true);
