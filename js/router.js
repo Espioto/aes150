@@ -1,9 +1,9 @@
 // js/router.js — hash router (PLAN §2.2 router rules). Owner: F1.
 // Rules: hash routes · clicking a link to the current hash re-renders · unknown routes → Home ·
 // focus moves to the page <h1> · scroll resets to top · pages are lazy-imported; a failed import shows "Coming soon".
-import { FLAGS, SUPABASE_URL } from "./config.js?v=2.0.10";
-import { setTitle, setActive, NAV } from "./ui/shell.js?v=2.0.10";
-import { comingSoon, esc, icon, closePopover } from "./ui/components.js?v=2.0.10";
+import { FLAGS, SUPABASE_URL } from "./config.js?v=2.0.11";
+import { setTitle, setActive, NAV } from "./ui/shell.js?v=2.0.11";
+import { comingSoon, esc, icon, closePopover } from "./ui/components.js?v=2.0.11";
 
 export const ROUTES = {
   home: { file: "home", title: "Home" },
@@ -31,7 +31,7 @@ export const ROUTES = {
 const mods = new Map();
 async function load(file) {
   if (mods.has(file)) return mods.get(file);
-  const p = import(`./pages/${file}.js?v=2.0.10`);
+  const p = import(`./pages/${file}.js?v=2.0.11`);
   mods.set(file, p);
   p.catch(() => mods.delete(file));
   return p;
@@ -52,6 +52,8 @@ export async function render() {
   const { route, params, query, path } = parse();
   const def = ROUTES[route];
   if (!def) { history.replaceState(null, "", "#/home"); return render(); }
+  // retired: formats the exam never uses (ordering dates, matching, sorting)
+  if ((route === "play" && ["timeline", "sort", "match"].includes(params[0])) || route === "timeline") { history.replaceState(null, "", "#/play"); return render(); }
   if (cleanup) { try { typeof cleanup === "function" ? cleanup() : cleanup.destroy && cleanup.destroy(); } catch (e) { console.error(e); } cleanup = null; }
   const page = el();
   closePopover();

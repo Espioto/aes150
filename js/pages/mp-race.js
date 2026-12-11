@@ -5,13 +5,13 @@
 //       sync {g:"race", ph, i, h, sc, r, n, left} (host, every 5 s — a new host or a late joiner continues from it)
 //   sc = { sid: [score, streak, correct, lastPoints] }
 // Every client runs the same 250 ms tick; only the current host acts on it, so a host handoff mid-match just continues.
-import * as X from "../engine/exgen.js?v=2.0.10";
-import { makeRng, hashSeed } from "../engine/rng.js?v=2.0.10";
-import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.10";
-import { mount } from "../ui/exercises/index.js?v=2.0.10";
-import * as store from "../store.js?v=2.0.10";
-import { esc, icon, announce } from "../ui/components.js?v=2.0.10";
-import { standingsHtml, REACTIONS, testHooks } from "./room.js?v=2.0.10";
+import * as X from "../engine/exgen.js?v=2.0.11";
+import { makeRng, hashSeed } from "../engine/rng.js?v=2.0.11";
+import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.11";
+import { mount } from "../ui/exercises/index.js?v=2.0.11";
+import * as store from "../store.js?v=2.0.11";
+import { esc, icon, announce } from "../ui/components.js?v=2.0.11";
+import { standingsHtml, REACTIONS, testHooks } from "./room.js?v=2.0.11";
 
 export const Q_SECS = 20, TYPED_SECS = 30, REVEAL_MS = 5500, GRACE_MS = 1500, COUNTDOWN_MS = 3000, SYNC_MS = 5000;
 const TIER_W = { 1: 8, 2: 5, 3: 3, 4: 1 };
@@ -43,7 +43,7 @@ export function exAt(entry, seed, i) {
 }
 export function buildPlan(st = {}, seed) {
   const n = Math.max(3, Math.min(15, +st.n || 10));
-  const allowed = ["mc", "tf", "picmc", "cloze", "match", ...(st.typing ? ["typed"] : [])];
+  const allowed = ["mc", "build", ...(st.typing ? ["typed", "list"] : [])];   // exam formats only
   const rng = makeRng(hashSeed(seed, "plan"));
   let cand = racePool(st).slice();
   const used = new Set(), plan = [];

@@ -10,11 +10,11 @@
 //   recordResults(map, opts)  store.record(id, { ok, grade, type, source:"game" }) once per item
 //   finishXp(game, newBest)   +15 XP for a finished game (+10 for a new best); marks today as a study day
 //   showResults(root, opts)   results card: score, best, XP, misses with answers, Play again / Practice these in Learn
-import { ITEMS, DECKS } from "../../data/index.js?v=2.0.10";
-import { isScorable } from "../engine/scorable.js?v=2.0.10";
-import { VERSION } from "../config.js?v=2.0.10";
-import * as store from "../store.js?v=2.0.10";
-import { esc, icon, announce, h, fmtClock, plural } from "../ui/components.js?v=2.0.10";
+import { ITEMS, DECKS } from "../../data/index.js?v=2.0.11";
+import { isScorable } from "../engine/scorable.js?v=2.0.11";
+import { VERSION } from "../config.js?v=2.0.11";
+import * as store from "../store.js?v=2.0.11";
+import { esc, icon, announce, h, fmtClock, plural } from "../ui/components.js?v=2.0.11";
 
 export const title = "Play";
 
@@ -208,10 +208,7 @@ export const fmtTenths = ms => { const t = Math.max(0, Math.round(ms / 100)); re
 
 /* ---------------------------------------------------------------- hub */
 const GAMES = [
-  { id: "match", name: "Match-Up", icon: "grid", text: "Six clues, six answers. Pair them fast — every miss adds 2 seconds.", best: () => { const b = store.best("match:all"); return b != null ? `Best (all decks): ${fmtTenths(b * 100)}` : null; } },
-  { id: "timeline", name: "Timeline", icon: "timeline", text: "Five boards of five events. Put each board in order; score the right neighbors.", best: () => { const b = store.best("timeline:all"); return b != null ? `Best (all decks): ${b} / 20` : null; } },
-  { id: "sort", name: "Sort It", icon: "layers", text: "Which group? Push or pull? Which of Chan's hostilities? Deal each card into its bucket.", best: () => { const b = store.best("sort:group"); return b != null ? `Best (Which group?): ${b.toLocaleString("en-US")} pts` : null; } },
-  { id: "blitz", name: "Blitz", icon: "zap", text: "60 seconds of True/False and multiple choice. Streaks multiply your points.", best: () => { const b = store.best("blitz:all"); return b != null ? `Best (all decks): ${b.toLocaleString("en-US")} pts` : null; } },
+  { id: "blitz", name: "Blitz", icon: "zap", text: "60 seconds of exam-style multiple choice. Streaks multiply your points.", best: () => { const b = store.best("blitz:all"); return b != null ? `Best (all decks): ${b.toLocaleString("en-US")} pts` : null; } },
 ];
 
 export async function render(el, ctx) {

@@ -8,10 +8,10 @@
 // Exercise = { type, grade:"recog"|"assist"|"recall", itemIds:[…], seed, prompt, data:{ ask, … }, secs }
 // Response shapes: mc/picmc {choice} · tf {value} · match {pairs:{leftKey:rightKey}} · sort {placed:[bucketIdx…]}
 //   order {order:[key…]} · cloze {fills:[text…]} · build {picked:[chipIdx…]} | {tokens:[tokenIdx…]} · typed/pictyped/list/outline {text}
-import { ITEMS } from "../../data/index.js?v=2.0.10";
-import * as J from "./judge.js?v=2.0.10";
-import { makeRng } from "./rng.js?v=2.0.10";
-import { isScorable } from "./scorable.js?v=2.0.10";
+import { ITEMS } from "../../data/index.js?v=2.0.11";
+import * as J from "./judge.js?v=2.0.11";
+import { makeRng } from "./rng.js?v=2.0.11";
+import { isScorable } from "./scorable.js?v=2.0.11";
 
 export const TYPES = ["mc", "tf", "match", "sort", "picmc", "order", "cloze", "build", "typed", "list", "outline", "pictyped"];
 export const GRADE = { mc: "recog", tf: "recog", match: "recog", sort: "recog", picmc: "recog", order: "assist", cloze: "assist", build: "assist", typed: "recall", list: "recall", outline: "recall", pictyped: "recall" };
@@ -145,6 +145,16 @@ function companionsFor(type, item, bank, opts) {
 }
 const MATCH_OK = (a, b) => nrm(a.label) !== nrm(b.label) && nrm(ansText(a)) !== nrm(ansText(b)) && !J.judge(a, ansText(b)).ok && !J.judge(b, ansText(a)).ok;
 
+/** Only the formats the exam uses: multiple choice (Part I), fill-in (Part II), essays. Multi-answer questions are
+    practiced as a checkbox list (Build: pick the right ones), never as "only one of these" multiple choice.
+    No true/false, matching, sorting, ordering, fill-the-blanks or picture questions. */
+export const EXAM_TYPES = ["mc", "build", "typed", "list", "outline"];
+function examFormat(t, item) {
+  if (!EXAM_TYPES.includes(t)) return false;
+  if (t === "build") return item.type === "list" || item.type === "long";        // checkbox list only
+  if (t === "mc") return single(item) || (item.type === "list" && !partial(item) && item.parts.length >= 3);   // "Which is NOT one?" like the exam
+  return true;
+}
 /** true when the exam question only asks for some of the listed answers ("name 4 of the 6") */
 export const partial = it => it.type === "list" ? (it.need || it.parts.length) < it.parts.length : it.type === "long" ? (it.need || it.kp.length) < it.kp.length : false;
 // ---------------------------------------------------------------- capabilities
@@ -160,7 +170,7 @@ export function capabilities(item, opts = {}) {
   if (single(item)) {
     const nd = distractors(item, bank, null, 3).length;
     if (item.type === "short") { s.add("typed"); if (nd >= 3) s.add("mc"); if (clozeFromWhy(item) && nd >= 2) s.add("cloze"); }
-    if (item.img) { s.add("pictyped"); if (nd >= 3) s.add("picmc"); }
+    if (item.img) { s.add("pictyped"); if (nd >= 3) { s.add("picmc"); s.add("mc"); } }
     if ((item.tf && item.tf.length) || (item.label && nd >= 1)) s.add("tf");
     { const w = words(ansText(item)).length; if (w >= 2 && w <= 7) s.add("build"); }
     if (item.label && countUpTo(decks("match", item, bank, opts), o => MATCH_OK(item, o), 3) >= 3) s.add("match");
@@ -182,6 +192,8 @@ export function capabilities(item, opts = {}) {
     if (kpWithDetail(item).length >= 2 || item.cloze) s.add("cloze");
   }
   if (Array.isArray(item.order) && item.order.length >= 3) s.add("order");
+  for (const t of [...s]) if (!examFormat(t, item)) s.delete(t);
+  if (single(item)) s.add("typed");
   X.caps.set(ck, s);
   return new Set(s);
 }
@@ -207,7 +219,7 @@ const GEN = {
     if (single(item)) {
       const d = distractors(item, bank, r, 3); if (d.length < 3) return null;
       const opts = r.shuffle([ansText(item), ...d]);
-      return { prompt: item.q, data: { ask: "Pick the answer", options: opts, answer: opts.indexOf(ansText(item)), form: "one", ...(item.type === "pic" && item.img ? { img: item.img, alt: item.alt } : {}) } };
+      return { prompt: item.q, data: { ask: "Pick the answer", options: opts, answer: opts.indexOf(ansText(item)), form: "one" } };
     }
     if (item.type === "list") {
       const nm = nonMembers(item, bank, r, 3);
@@ -216,14 +228,7 @@ const GEN = {
         const opts = r.shuffle([...ins, odd]);
         return { prompt: item.q, data: { ask: "Three of these are correct answers. Which one is NOT?", lead: true, options: opts, answer: opts.indexOf(odd), form: "not" } };
       }
-      if (nm.length < 3) return null;
-      const right = r.pick(item.parts)[0]; const opts = r.shuffle([right, ...nm.slice(0, 3)]);
-      return { prompt: item.q, data: { ask: "Only one of these is a correct answer. Which one?", lead: true, options: opts, answer: opts.indexOf(right), form: "is" } };
-    }
-    if (item.type === "long") {
-      const right = r.pick(item.kp).t; const wrong = r.sample(item.distract, 3);
-      const opts = r.shuffle([right, ...wrong]);
-      return { prompt: item.q, data: { ask: "Only one of these is a correct point. Which one?", lead: true, options: opts, answer: opts.indexOf(right), form: "is" } };
+      return null;            // several right answers → checkbox list (Build), never "only one of these is right"
     }
     return null;
   },
@@ -398,7 +403,7 @@ const GEN = {
     return { prompt: item.q, data: { ask: "Build the answer — tap the words in order", mode: "words", tokens, answer: ans, ...(item.img ? { img: item.img, alt: item.alt } : {}) } };
   },
   typed(item) {
-    if (item.type !== "short") return null;
+    if (!single(item)) return null;
     return { prompt: item.q, data: { ask: "Type the answer — spelling counts" } };
   },
   pictyped(item) {

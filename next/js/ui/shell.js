@@ -1,9 +1,9 @@
 // js/ui/shell.js — sidebar, top bar (title · countdown · Feedback · account chip), mobile tab bar. Owner: F1.
-import { FLAGS, SUPABASE_URL, EXAM_LABEL } from "../config.js?v=2.0.10";
-import { ITEMS } from "../../data/index.js?v=2.0.10";
-import * as store from "../store.js?v=2.0.10";
-import { esc, icon, countdownText, countdown, $ } from "./components.js?v=2.0.10";
-import { openFeedback, openOnboarding, loadAccount } from "./modals.js?v=2.0.10";
+import { FLAGS, SUPABASE_URL, EXAM_LABEL } from "../config.js?v=2.0.11";
+import { ITEMS } from "../../data/index.js?v=2.0.11";
+import * as store from "../store.js?v=2.0.11";
+import { esc, icon, countdownText, countdown, $ } from "./components.js?v=2.0.11";
+import { openFeedback, openOnboarding, loadAccount } from "./modals.js?v=2.0.11";
 
 const FLAGGED = ITEMS.filter(i => i.conf && i.conf !== "ok").length;
 
@@ -15,7 +15,6 @@ export const NAV = [
   { id: "browse", href: "#/browse", label: "Browse all", icon: "book" },
   { id: "top", href: "#/top", label: "Most-asked", icon: "star" },
   { id: "grid", href: "#/grid", label: "Group Grid", icon: "grid" },
-  { id: "timeline", href: "#/timeline", label: "Timelines", icon: "timeline" },
   { id: "unclear", href: "#/unclear", label: "Unclear answers", icon: "help", count: FLAGGED },
   { sec: "Exam prep" },
   { id: "essay", href: "#/essay", label: "Essay prep", icon: "pen" },

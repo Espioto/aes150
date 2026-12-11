@@ -26,9 +26,9 @@
 //   reset()   wipes progress, XP, days, bests, data, questioned; keeps settings
 //   on("change" | "xp" | "settings", fn) → unsubscribe()
 //   _setClock(fn) / _reload()  test hooks
-import { LS_KEY, OLD_LS_KEYS } from "./config.js?v=2.0.10";
-import { ITEMS } from "../data/index.js?v=2.0.10";
-import { isScorable } from "./engine/scorable.js?v=2.0.10";
+import { LS_KEY, OLD_LS_KEYS } from "./config.js?v=2.0.11";
+import { ITEMS } from "../data/index.js?v=2.0.11";
+import { isScorable } from "./engine/scorable.js?v=2.0.11";
 
 const MIN = 60e3, HR = 60 * MIN, DAY = 24 * HR;
 export const STAGE_DUE = [0, 3 * MIN, 15 * MIN, 2 * HR, 1 * DAY, 3 * DAY];  // next due after a correct answer at stage n

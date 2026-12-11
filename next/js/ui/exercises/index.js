@@ -1,14 +1,14 @@
 // Exercise mount point (contract §6.2) — used by Learn (F2), games (F3), multiplayer (M1).
 //   mount(el, exercise, { mode:"learn"|"game"|"mp", onDone(result), allowDontKnow, timerSecs, showActions, bank }) → { destroy(), check(), giveUp(), el }
 //   result = { items:[{ id, ok, slip, grade, fixes }], ms, gaveUp, response, graded, exercise }
-// Keyboard (§2.7): Enter = Check, always (Space/click select tiles) · MC 1-4 · True/False T/F · match/sort/order/cloze per renderer.
+// Keyboard (§2.7): Enter = Check, always (Space/click select tiles) · MC 1-4.
 // The renderer marks right/wrong on its own elements after Check; the caller shows the feedback panel.
-import * as X from "../../engine/exgen.js?v=2.0.10";
-import { el, esc, taskHtml } from "./_util.js?v=2.0.10";
+import * as X from "../../engine/exgen.js?v=2.0.11";
+import { el, esc, taskHtml } from "./_util.js?v=2.0.11";
 export { taskHtml };
-import * as mc from "./mc.js?v=2.0.10"; import * as tf from "./tf.js?v=2.0.10"; import * as match from "./match.js?v=2.0.10"; import * as sort from "./sort.js?v=2.0.10";
-import * as order from "./order.js?v=2.0.10"; import * as cloze from "./cloze.js?v=2.0.10"; import * as build from "./build.js?v=2.0.10"; import * as typed from "./typed.js?v=2.0.10";
-import * as list from "./list.js?v=2.0.10"; import * as outline from "./outline.js?v=2.0.10"; import * as pic from "./pic.js?v=2.0.10";
+import * as mc from "./mc.js?v=2.0.11"; import * as tf from "./tf.js?v=2.0.11"; import * as match from "./match.js?v=2.0.11"; import * as sort from "./sort.js?v=2.0.11";
+import * as order from "./order.js?v=2.0.11"; import * as cloze from "./cloze.js?v=2.0.11"; import * as build from "./build.js?v=2.0.11"; import * as typed from "./typed.js?v=2.0.11";
+import * as list from "./list.js?v=2.0.11"; import * as outline from "./outline.js?v=2.0.11"; import * as pic from "./pic.js?v=2.0.11";
 
 const R = { mc, picmc: pic, tf, match, sort, order, cloze, build, typed, pictyped: pic, list, outline };
 export const NAMES = X.NAMES;

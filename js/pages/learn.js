@@ -1,14 +1,14 @@
 // Learn page (PLAN §4.4): setup → round → results. Routes: #/learn (setup), #/learn/run (start with saved settings),
 // #/learn?ids=a,b (practice these), ?focus=mistakes|likely|new|flagged|smart, ?deck=D8 (prefill setup).
-import * as store from "../store.js?v=2.0.10";
-import { ITEMS, BY_ID, DECKS, askedLabel } from "../../data/index.js?v=2.0.10";
-import { buildRound, retryFor, poolFor, FOCI, MIXES, isScorable } from "../engine/select.js?v=2.0.10";
-import { makeRng } from "../engine/rng.js?v=2.0.10";
-import * as J from "../engine/judge.js?v=2.0.10";
-import * as X from "../engine/exgen.js?v=2.0.10";
-import { mount } from "../ui/exercises/index.js?v=2.0.10";
-import { showResult } from "../ui/feedback-panel.js?v=2.0.10";
-import { el, esc, svg } from "../ui/exercises/_util.js?v=2.0.10";
+import * as store from "../store.js?v=2.0.11";
+import { ITEMS, BY_ID, DECKS, askedLabel } from "../../data/index.js?v=2.0.11";
+import { buildRound, retryFor, poolFor, FOCI, MIXES, isScorable } from "../engine/select.js?v=2.0.11";
+import { makeRng } from "../engine/rng.js?v=2.0.11";
+import * as J from "../engine/judge.js?v=2.0.11";
+import * as X from "../engine/exgen.js?v=2.0.11";
+import { mount } from "../ui/exercises/index.js?v=2.0.11";
+import { showResult } from "../ui/feedback-panel.js?v=2.0.11";
+import { el, esc, svg } from "../ui/exercises/_util.js?v=2.0.11";
 
 export const title = "Learn";
 J.setCorpus(ITEMS);
@@ -19,7 +19,7 @@ const S = () => (store.settings && store.settings.get ? store.settings.get() : {
 const setS = o => { try { store.settings.set(o); } catch {} };
 
 let comp = null;   // F1 components (optional; used for flag popovers)
-import("../ui/components.js?v=2.0.10").then(m => comp = m).catch(() => {});
+import("../ui/components.js?v=2.0.11").then(m => comp = m).catch(() => {});
 
 export function render(root, ctx = {}) {
   root.classList.add("narrow", "learn-page");
@@ -44,7 +44,7 @@ function renderSetup(root, prefill, run) {
   root.innerHTML = "";
   const head = el("div", { class: "page-head" }, el("div", {},
     el("h1", { tabindex: "-1" }, "Learn"),
-    el("p", {}, "Short rounds that mix exercise types. Matching and multiple choice get you started; typing it from memory twice, at least 20 minutes apart, makes it Mastered — the exam is fill-in and spelling counts.")));
+    el("p", {}, "Short rounds of exam-style questions only: multiple choice like Part I, checking off the right answers for “name 2…” questions, and typing it like the fill-in. Typing it from memory twice, at least 20 minutes apart, makes it Mastered. Spelling counts.")));
   const form = el("div", { class: "card learn-setup" });
   const summary = el("p", { class: "learn-summary", "aria-live": "polite" });
   const counts = d => { const p = poolFor({ decks: d ? [d] : null, focus: "smart", store }).pool; let due = 0, nw = 0, m = 0; const now = Date.now(); for (const i of p) { const r = store.get(i.id); if (!r.st) nw++; else if (r.due <= now) due++; if (r.st >= 4) m++; } return { due, nw, m, total: p.length }; };

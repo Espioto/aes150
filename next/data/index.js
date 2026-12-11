@@ -1,12 +1,13 @@
 // Owned by the orchestrator (PLAN §6.2). Merges deck files with generated/freq.js.
-import { DECKS, TOPICS, TIERS } from "./meta.js?v=2.0.10";
-import FREQ from "./generated/freq.js?v=2.0.10";
-import d7 from "./items/d7.js?v=2.0.10"; import d8 from "./items/d8.js?v=2.0.10"; import d9 from "./items/d9.js?v=2.0.10"; import d10 from "./items/d10.js?v=2.0.10";
-import d11 from "./items/d11.js?v=2.0.10"; import d12 from "./items/d12.js?v=2.0.10"; import d13 from "./items/d13.js?v=2.0.10"; import d14 from "./items/d14.js?v=2.0.10";
-import SAMPLE from "./items/_sample.js?v=2.0.10";
-import PARKED from "./items/parked.js?v=2.0.10";
-import GISTS from "./gists.js?v=2.0.10";
-import { FLAGS } from "../js/config.js?v=2.0.10";
+import { DECKS, TOPICS, TIERS } from "./meta.js?v=2.0.11";
+import FREQ from "./generated/freq.js?v=2.0.11";
+import d7 from "./items/d7.js?v=2.0.11"; import d8 from "./items/d8.js?v=2.0.11"; import d9 from "./items/d9.js?v=2.0.11"; import d10 from "./items/d10.js?v=2.0.11";
+import d11 from "./items/d11.js?v=2.0.11"; import d12 from "./items/d12.js?v=2.0.11"; import d13 from "./items/d13.js?v=2.0.11"; import d14 from "./items/d14.js?v=2.0.11";
+import SAMPLE from "./items/_sample.js?v=2.0.11";
+import PARKED from "./items/parked.js?v=2.0.11";
+import GISTS from "./gists.js?v=2.0.11";
+import PICTEXT from "./pictext.js?v=2.0.11";
+import { FLAGS } from "../js/config.js?v=2.0.11";
 
 const real = [...d7, ...d8, ...d9, ...d10, ...d11, ...d12, ...d13, ...d14, ...(FLAGS.parked ? PARKED : [])];
 export const PARKED_COUNT = PARKED.length;   // "Not lectured yet" pack: deck "P", off until the professor covers it
@@ -15,7 +16,11 @@ export const USING_SAMPLE = !real.length;
 export const ITEMS = raw.map(it => {
   const f = (it.cl && FREQ[it.cl]) || null;
   const tier = it.tierOverride ?? (f ? f.tier : 4);
-  return { ...it, gist: GISTS[it.id] || it.gist || "", tier, asked: f ? f.asked : [], n: f ? f.n : 0, rs: f ? f.rs : "", weight: TIERS[tier].weight };
+  // exam format only: picture items are asked as text (the exam has no pictures); a bare-year answer that no past exam
+  // asked is date memorization, so it is shown in Browse but never asked or scored
+  const dateDrill = tier === 4 && /^\s*\d{4}s?\s*$/.test(String(it.a)) && it.type === "short";
+  return { ...it, ...(it.type === "pic" && PICTEXT[it.id] ? { q: PICTEXT[it.id], picQ: it.q } : {}), ...(dateDrill ? { noScore: true, dateDrill: true } : {}),
+    gist: GISTS[it.id] || it.gist || "", tier, asked: f ? f.asked : [], n: f ? f.n : 0, rs: f ? f.rs : "", weight: TIERS[tier].weight };
 });
 export const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 export { DECKS, TOPICS, TIERS };
