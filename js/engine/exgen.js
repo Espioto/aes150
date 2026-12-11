@@ -8,10 +8,10 @@
 // Exercise = { type, grade:"recog"|"assist"|"recall", itemIds:[…], seed, prompt, data:{ ask, … }, secs }
 // Response shapes: mc/picmc {choice} · tf {value} · match {pairs:{leftKey:rightKey}} · sort {placed:[bucketIdx…]}
 //   order {order:[key…]} · cloze {fills:[text…]} · build {picked:[chipIdx…]} | {tokens:[tokenIdx…]} · typed/pictyped/list/outline {text}
-import { ITEMS } from "../../data/index.js?v=2.0.11";
-import * as J from "./judge.js?v=2.0.11";
-import { makeRng } from "./rng.js?v=2.0.11";
-import { isScorable } from "./scorable.js?v=2.0.11";
+import { ITEMS } from "../../data/index.js?v=2.0.12";
+import * as J from "./judge.js?v=2.0.12";
+import { makeRng } from "./rng.js?v=2.0.12";
+import { isScorable } from "./scorable.js?v=2.0.12";
 
 export const TYPES = ["mc", "tf", "match", "sort", "picmc", "order", "cloze", "build", "typed", "list", "outline", "pictyped"];
 export const GRADE = { mc: "recog", tf: "recog", match: "recog", sort: "recog", picmc: "recog", order: "assist", cloze: "assist", build: "assist", typed: "recall", list: "recall", outline: "recall", pictyped: "recall" };
@@ -71,6 +71,22 @@ function distractors(item, bank, r, k = 3) {
   return out.slice(0, k);
 }
 /** wrong options for a list / long item (things that are NOT part of the answer) */
+/** readable checkbox labels for a list item's parts: the matching segment of the written answer when it lines up
+    ("Legal (Page Law)" instead of the keyword "legal"), else the keyword, capitalised */
+const capF = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const LBL = new WeakMap();
+export function partLabels(item) {
+  if (LBL.has(item)) return LBL.get(item);
+  const a = String(item.a || ""), n = item.parts.length;
+  let out = item.parts.map(p => capF(p[0]));
+  for (const sep of [/\s*;\s*/, /\s*,\s*(?:and\s+)?|\s+and\s+/]) {
+    const segs = a.split(sep).map(s => s.trim().replace(/[.]$/, "")).filter(Boolean);
+    if (segs.length !== n) continue;
+    out = segs.map((s, i) => item.parts[i].some(v => nrm(s).includes(nrm(v))) ? capF(s) : capF(item.parts[i][0]));
+    break;
+  }
+  LBL.set(item, out); return out;
+}
 function nonMembers(item, bank, r, k = 3) {
   const X = index(bank);
   const key = item.id + "|nm";
@@ -83,10 +99,11 @@ function nonMembers(item, bank, r, k = 3) {
       for (const c of item.ch || []) if (ok(c)) cand.push({ t: c, rank: 0 });
       const others = X.all.filter(o => o.id !== item.id && o.deck === item.deck && (o.cat === item.cat));
       let n = 0;
-      for (const o of others) {
-        const ts = o.type === "list" ? o.parts.map(p => p[0]) : single(o) ? [ansText(o)] : [];
-        for (const t of ts) if (ok(t)) { cand.push({ t, rank: 1 }); n++; }
-        if (n > 12) break;
+      // same topic first (plausible), then the rest of the deck
+      for (const o of [...others.filter(o => o.topic === item.topic), ...others.filter(o => o.topic !== item.topic)]) {
+        const ts = o.type === "list" ? partLabels(o) : single(o) ? [ansText(o)] : [];
+        for (const t of ts) if (ok(t)) { cand.push({ t, rank: o.topic === item.topic ? 1 : 2 }); n++; }
+        if (n > 24) break;
       }
     }
     pool = uniqBy(cand, c => nrm(c.t));
@@ -94,7 +111,7 @@ function nonMembers(item, bank, r, k = 3) {
   }
   if (!r) return pool.slice(0, k).map(c => c.t);
   const out = [];
-  for (const rank of [0, 1]) for (const c of r.shuffle(pool.filter(c => c.rank === rank))) { if (out.length >= k) break; out.push(c.t); }
+  for (const rank of [0, 1, 2]) for (const c of r.shuffle(pool.filter(c => c.rank === rank))) { if (out.length >= k) break; out.push(c.t); }
   return out;
 }
 /** the cased answer text inside `why`, for the auto cloze */
@@ -390,9 +407,14 @@ const GEN = {
       return { prompt: item.q, data: { ask: pick < right.length ? `Pick any ${pick} right points — more than ${pick} are right, any ${pick} count` : `Pick the ${right.length} right points`, mode: "chips", chips, pick, total: right.length } };
     }
     if (item.type === "list") {
-      const nm = nonMembers(item, bank, r, 3); if (nm.length < 2) return null;
-      const right = item.parts.length > 5 ? r.sample(item.parts, 5) : item.parts;
-      const chips = r.shuffle([...right.map(p => ({ t: p[0], ok: true })), ...nm.map(t => ({ t, ok: false }))]);
+      const labels = partLabels(item);
+      const right = (item.parts.length > 5 ? r.sample(item.parts.map((_, i) => i), 5) : item.parts.map((_, i) => i)).map(i => labels[i]);
+      // wrong options that look like the right ones (similar length), so the style doesn't give the answer away
+      const wc = s => String(s).split(/\s+/).length, avg = right.reduce((t, s) => t + wc(s), 0) / right.length;
+      nonMembers(item, bank, null, 1); const pool = r.shuffle([...(index(bank).dis.get(item.id + "|nm") || [])]);
+      // most plausible first (its own wrong answers, then the same topic), similar length within a rank
+      const nm = pool.sort((x, y) => x.rank - y.rank || Math.abs(wc(x.t) - avg) - Math.abs(wc(y.t) - avg)).slice(0, 3).map(c => c.t); if (nm.length < 2) return null;
+      const chips = r.shuffle([...right.map(t => ({ t, ok: true })), ...nm.map(t => ({ t, ok: false }))]);
       const pick = Math.min(item.need || right.length, right.length);
       return { prompt: item.q, data: { ask: pick < right.length ? `Pick any ${pick} that belong — more than ${pick} are right, any ${pick} count` : `Pick all ${right.length} that belong`, mode: "chips", chips, pick, total: right.length } };
     }

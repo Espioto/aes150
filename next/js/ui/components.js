@@ -1,10 +1,10 @@
 // js/ui/components.js — shared UI helpers (PLAN §2.3). Owner: F1. Anyone may import these.
-import { EXAM_AT } from "../config.js?v=2.0.11";
-import { DECKS, TOPICS, BY_ID, examName, askedLabel } from "../../data/index.js?v=2.0.11";
-import { isScorable } from "../engine/scorable.js?v=2.0.11";
-import * as store from "../store.js?v=2.0.11";
+import { EXAM_AT } from "../config.js?v=2.0.12";
+import { DECKS, TOPICS, BY_ID, examName, askedLabel } from "../../data/index.js?v=2.0.12";
+import { isScorable } from "../engine/scorable.js?v=2.0.12";
+import * as store from "../store.js?v=2.0.12";
 
-export const ICONS = "img/icons.svg?v=2.0.11";
+export const ICONS = "img/icons.svg?v=2.0.12";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -167,7 +167,7 @@ export function wireFlagBadges(root, getItem) {
     const box = h("div");
     box.innerHTML = `<p><b>${esc(f.label)}.</b> ${esc(FLAG_HELP[f.kind])}</p>${item.confNote ? `<p class="muted">${esc(item.confNote)}</p>` : ""}`;
     const row = h("div", { class: "row" });
-    row.append(h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: async () => { closePopover(); const m = await import("./modals.js?v=2.0.11"); m.openDisagree(item); } }, "Disagree?"));
+    row.append(h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: async () => { closePopover(); const m = await import("./modals.js?v=2.0.12"); m.openDisagree(item); } }, "Disagree?"));
     row.append(h("a", { class: "btn btn-ghost btn-sm", href: "#/unclear", onclick: closePopover }, "All unclear answers"));
     box.append(row);
     popover(b, box, { label: f.label });

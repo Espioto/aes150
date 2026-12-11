@@ -1,6 +1,6 @@
 // #/grid — Group Grid: for every group, know who / from / push / pull / settled / jobs / stereotype / hostility / exclusion (CONTENT §6). Owner: F1.
-import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.11";
-import { esc, icon, emptyState, deckTag } from "../ui/components.js?v=2.0.11";
+import { ITEMS, BY_ID } from "../../data/index.js?v=2.0.12";
+import { esc, icon, emptyState, deckTag } from "../ui/components.js?v=2.0.12";
 
 export const title = "Group Grid";
 const DEFAULT_FACETS = ["who", "from", "push", "pull", "settled", "jobs", "stereotype", "hostility", "exclusion"];
@@ -30,7 +30,7 @@ function fromItems() {            // fallback until data/groups.js lands: items 
 export async function render(el) {
   let groups = [], facets = DEFAULT_FACETS, fallback = false;
   try {
-    const m = await import("../../data/groups.js?v=2.0.11");
+    const m = await import("../../data/groups.js?v=2.0.12");
     groups = m.GROUPS || (Array.isArray(m.default) ? m.default : (m.default && m.default.GROUPS)) || [];
     facets = m.FACETS || (m.default && m.default.FACETS) || DEFAULT_FACETS;
     const fl = m.FACET_LABELS || (m.default && m.default.FACET_LABELS); if (fl) LABELS = { ...LABEL, ...fl };

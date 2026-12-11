@@ -1,9 +1,9 @@
 // js/ui/shell.js — sidebar, top bar (title · countdown · Feedback · account chip), mobile tab bar. Owner: F1.
-import { FLAGS, SUPABASE_URL, EXAM_LABEL } from "../config.js?v=2.0.11";
-import { ITEMS } from "../../data/index.js?v=2.0.11";
-import * as store from "../store.js?v=2.0.11";
-import { esc, icon, countdownText, countdown, $ } from "./components.js?v=2.0.11";
-import { openFeedback, openOnboarding, loadAccount } from "./modals.js?v=2.0.11";
+import { FLAGS, SUPABASE_URL, EXAM_LABEL } from "../config.js?v=2.0.12";
+import { ITEMS } from "../../data/index.js?v=2.0.12";
+import * as store from "../store.js?v=2.0.12";
+import { esc, icon, countdownText, countdown, $ } from "./components.js?v=2.0.12";
+import { openFeedback, openOnboarding, loadAccount } from "./modals.js?v=2.0.12";
 
 const FLAGGED = ITEMS.filter(i => i.conf && i.conf !== "ok").length;
 

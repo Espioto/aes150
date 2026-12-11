@@ -1,7 +1,7 @@
 // #/essay, #/essay/<id> — Essay prep (PLAN §4.7, CONTENT §5): prompt → order the outline → build the parts → write → self-grade + model. Owner: F1.
-import { ITEMS, BY_ID, examName } from "../../data/index.js?v=2.0.11";
-import * as store from "../store.js?v=2.0.11";
-import { esc, icon, emptyState, shuffle, mulberry, toast, statusBadge, fmtClock, plural, announce, flagBadge, wireFlagBadges } from "../ui/components.js?v=2.0.11";
+import { ITEMS, BY_ID, examName } from "../../data/index.js?v=2.0.12";
+import * as store from "../store.js?v=2.0.12";
+import { esc, icon, emptyState, shuffle, mulberry, toast, statusBadge, fmtClock, plural, announce, flagBadge, wireFlagBadges } from "../ui/components.js?v=2.0.12";
 
 export const title = "Essay prep";
 const ORDER = { announced: 0, "very likely": 1, likely: 2, possible: 3 };
@@ -9,7 +9,7 @@ const LIKE_BADGE = { announced: "badge-t1", "very likely": "badge-t1", likely: "
 
 export async function loadEssays() {
   let list = [];
-  try { const m = await import("../../data/essays.js?v=2.0.11"); list = m.ESSAYS || m.default || []; } catch {}
+  try { const m = await import("../../data/essays.js?v=2.0.12"); list = m.ESSAYS || m.default || []; } catch {}
   list = (Array.isArray(list) ? list : []).filter(e => e && e.id);
   let draft = false;
   if (!list.length) {               // fallback: reassemble essay parts from the bank (items sharing an `essay` key)
@@ -248,7 +248,7 @@ const norm = s => " " + String(s).toLowerCase().normalize("NFD").replace(/[\u030
 async function spellCheck(text, e, parts) {
   const hits = [];
   try {
-    const J = await import("../engine/judge.js?v=2.0.11");
+    const J = await import("../engine/judge.js?v=2.0.12");
     if (J.loadLexicon) { try { await J.loadLexicon(); } catch {} }
     if (J.scanText) for (const h of J.scanText(text) || []) if (h && h.word && h.suggestion) hits.push({ word: h.word, suggestion: h.suggestion });
     const names = [...new Set([...(e.spell || []), ...parts.map(p => p.it.a).filter(a => a && a.length <= 40 && !/[,;]/.test(a))])];
