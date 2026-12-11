@@ -1,6 +1,6 @@
 // Match: select a clue, then its answer (or the other way round). Arrow keys move, Space selects (Enter = Check),
 // selecting a paired tile un-pairs it. Ready when every clue is paired; then focus jumps to Check.
-import { el, markEl, roving } from "./_util.js?v=2.0.9";
+import { el, markEl, roving } from "./_util.js?v=2.0.10";
 export function render({ root, ex, setReady, focusCheck }) {
   const d = ex.data;
   const pairs = {};                 // leftKey -> rightKey

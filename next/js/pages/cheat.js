@@ -1,9 +1,9 @@
 // #/cheat — half-sheet cheat sheet (8.5 × 5.5 in, two sides) on screen + print (CONTENT §10, PLAN §4.7). Owner: F1.
 // Data: data/cheat.js → { front:[section], back:[section] } (also accepts v1's { a, b }).
 //   section = ["Title", ["line with **bold**", …]]  or  { h|title, lines|items }   line = string | { t, flag }
-import { ITEMS, DECKS } from "../../data/index.js?v=2.0.9";
-import * as store from "../store.js?v=2.0.9";
-import { esc, icon, md, toast } from "../ui/components.js?v=2.0.9";
+import { ITEMS, DECKS } from "../../data/index.js?v=2.0.10";
+import * as store from "../store.js?v=2.0.10";
+import { esc, icon, md, toast } from "../ui/components.js?v=2.0.10";
 
 export const title = "Cheat sheet";
 const PDF = "aes150-midterm2-cheatsheet.pdf";
@@ -31,7 +31,7 @@ function draft() {               // until data/cheat.js lands: tier 1-2 answers 
 
 export async function render(el) {
   let data = null;
-  try { const m = await import("../../data/cheat.js?v=2.0.9"); data = m.default || m.CHEAT || null; } catch {}
+  try { const m = await import("../../data/cheat.js?v=2.0.10"); data = m.default || m.CHEAT || null; } catch {}
   let front = normSide(data && (data.front || data.a)), back = normSide(data && (data.back || data.b));
   let isDraft = false;
   if (!front.length && !back.length) { const d = draft(); front = d.front; back = d.back; isDraft = true; }

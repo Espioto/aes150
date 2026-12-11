@@ -1,9 +1,9 @@
 // js/ui/shell.js — sidebar, top bar (title · countdown · Feedback · account chip), mobile tab bar. Owner: F1.
-import { FLAGS, SUPABASE_URL, EXAM_LABEL } from "../config.js?v=2.0.9";
-import { ITEMS } from "../../data/index.js?v=2.0.9";
-import * as store from "../store.js?v=2.0.9";
-import { esc, icon, countdownText, countdown, $ } from "./components.js?v=2.0.9";
-import { openFeedback, openOnboarding, loadAccount } from "./modals.js?v=2.0.9";
+import { FLAGS, SUPABASE_URL, EXAM_LABEL } from "../config.js?v=2.0.10";
+import { ITEMS } from "../../data/index.js?v=2.0.10";
+import * as store from "../store.js?v=2.0.10";
+import { esc, icon, countdownText, countdown, $ } from "./components.js?v=2.0.10";
+import { openFeedback, openOnboarding, loadAccount } from "./modals.js?v=2.0.10";
 
 const FLAGGED = ITEMS.filter(i => i.conf && i.conf !== "ok").length;
 
@@ -83,8 +83,8 @@ function paintAccount() {
   const el = document.getElementById("acct"); if (!el) return;
   const s = store.stats();
   if (me && me.username) {
-    el.innerHTML = `<span class="avatar" aria-hidden="true">${esc(me.username.slice(0, 2).toUpperCase())}</span><span class="acct-name">${esc(me.username)}</span><span class="acct-pct">${s.pct}%</span>`;
-    el.setAttribute("aria-label", `${me.username}, ${s.pct}% mastered — account settings`);
+    el.innerHTML = `<span class="avatar" aria-hidden="true">${esc(me.username.slice(0, 2).toUpperCase())}</span><span class="acct-name">${esc(me.username)}</span><span class="acct-pct" title="Exam readiness, same as the ring on Home">${s.ready}% ready</span>`;
+    el.setAttribute("aria-label", `${me.username}, ${s.ready}% exam-ready — account settings`);
   } else {
     el.innerHTML = `<span class="avatar" aria-hidden="true">${icon("user", { size: "sm" })}</span><span class="acct-name">Pick a username</span>`;
     el.setAttribute("aria-label", "Pick a username");
