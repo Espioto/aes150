@@ -1,5 +1,5 @@
 // Typed answer (recall). Enter = Check. Phone keyboards must not auto-correct (§2.7).
-import { el, INPUT_ATTRS } from "./_util.js?v=2.0.12";
+import { el, INPUT_ATTRS } from "./_util.js?v=2.0.13";
 export function render({ root, ex, setReady, multiline = false, placeholder }) {
   const id = `ans-${ex.seed}`;
   const label = el("label", { class: "sr-only", for: id }, "Your answer");

@@ -1,10 +1,10 @@
 // #/home — PLAN §2.2. Owner: F1.
-import { EXAM_LABEL, FLAGS, SUPABASE_URL } from "../config.js?v=2.0.12";
-import { ITEMS, DECKS, USING_SAMPLE } from "../../data/index.js?v=2.0.12";
-import * as store from "../store.js?v=2.0.12";
-import { esc, icon, ring, progressBar, countdown, deckVar, plural } from "../ui/components.js?v=2.0.12";
-import { openOnboarding, loadAccount } from "../ui/modals.js?v=2.0.12";
-import { account } from "../ui/shell.js?v=2.0.12";
+import { EXAM_LABEL, FLAGS, SUPABASE_URL } from "../config.js?v=2.0.13";
+import { ITEMS, DECKS, USING_SAMPLE } from "../../data/index.js?v=2.0.13";
+import * as store from "../store.js?v=2.0.13";
+import { esc, icon, ring, progressBar, countdown, deckVar, plural } from "../ui/components.js?v=2.0.13";
+import { openOnboarding, loadAccount } from "../ui/modals.js?v=2.0.13";
+import { account } from "../ui/shell.js?v=2.0.13";
 
 export const title = "Home";
 
@@ -13,8 +13,8 @@ export async function render(el) {
   const flagged = ITEMS.filter(i => i.conf && i.conf !== "ok").length;
   const today = store.today(), streak = store.streak();
   let essays = [], news = [];
-  try { essays = (await import("../../data/essays.js?v=2.0.12")).default || []; } catch {}
-  try { const m = await import("../../data/changelog.js?v=2.0.12"); news = m.default || m.CHANGELOG || []; } catch {}
+  try { essays = (await import("../../data/essays.js?v=2.0.13")).default || []; } catch {}
+  try { const m = await import("../../data/changelog.js?v=2.0.13"); news = m.default || m.CHANGELOG || []; } catch {}
   const pinned = essays.filter(e => e.likelihood === "announced");
 
   const c = countdown();
@@ -97,7 +97,7 @@ async function friends(box) {
   if (!me && acc && acc.me) { try { me = await acc.me(); } catch {} }
   if (!me || !me.username) { prompt(); return; }
   try {
-    const social = await import("../net/social.js?v=2.0.12");
+    const social = await import("../net/social.js?v=2.0.13");
     const res = await social.leaderboard({ scope: "friends", metric: "mastered" });
     const rows = (res && (res.rows || res)) || [];
     if (!rows.length) { box.innerHTML = `<p class="mb3">No friends yet.</p><a class="btn btn-secondary btn-sm" href="#/friends">Add friends</a>`; return; }
