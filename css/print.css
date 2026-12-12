@@ -1,6 +1,5 @@
 /* print.css — loaded with media="print". Paper is white; the screen stays dark. Owner: F1
-   Cheat sheet: ONE half sheet (8.5 × 5.5 in), front and back. Printed as 2 letter pages with the sheet on the top half and a
-   cut line at 5.5 in: print two-sided (flip on long edge), cut along the line → the back lands behind the front. */
+   Cheat sheet: ONE side of a half sheet (8.5 × 5.5 in), printed on the top half of a letter page with a cut line at 5.5 in. */
 @page { margin: .5in; }
 @page cheat { size: 8.5in 11in; margin: .25in; }
 
@@ -22,7 +21,7 @@ body.route-cheat .sheets { display: block !important; }
 body.route-cheat .sheet-wrap { margin: 0 !important; overflow: visible !important; height: auto !important; break-after: page; page-break-after: always; page: cheat; }
 body.route-cheat .sheet-wrap:last-child { break-after: auto; page-break-after: auto; }
 body.route-cheat .sheet-scale { transform: none !important; width: auto !important; height: auto !important; }
-body.route-cheat .sheet-wrap::after { content: "✂ cut here · this half sheet is printed front and back"; display: block; margin-top: .25in; border-top: 1px dashed #888; padding-top: 2px; font-size: 6.5pt; color: #666; text-align: center; }
+body.route-cheat .sheet-wrap::after { content: "✂ cut here"; display: block; margin-top: .25in; border-top: 1px dashed #888; padding-top: 2px; font-size: 6.5pt; color: #666; text-align: center; }
 body.route-cheat .sheet { page: cheat; width: 8in !important; height: 5in !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; background: #fff !important; color: #000 !important; }
 body.route-cheat .sheet-h { color: #000 !important; border-bottom-color: #000 !important; }
 body.route-cheat .sheet-b h5 { color: #000 !important; }

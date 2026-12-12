@@ -3,13 +3,13 @@
 // in a game. Points per right answer: 15 (asked 6+ times) / 12 / 10, times the streak multiplier
 // (×2 after 3 in a row, ×3 after 6, ×4 after 9). A miss resets the streak. Best score per deck.
 // Keyboard: T/F (or 1/2) for True/False, 1-4 for multiple choice, Enter to start / play again.
-import * as store from "../store.js?v=2.0.14";
-import { make, capabilities } from "../engine/exgen.js?v=2.0.14";
-import { makeRng } from "../engine/rng.js?v=2.0.14";
-import { BY_ID } from "../../data/index.js?v=2.0.14";
-import { esc, icon, announce, h } from "../ui/components.js?v=2.0.14";
-import { taskHtml } from "../ui/exercises/_util.js?v=2.0.14";
-import { POOL, ensureCss, prefs, onKeys, deckSeg, weightedOrder, finishXp, showResults, gameHead, stat, deckShort, DECK_IDS } from "./play.js?v=2.0.14";
+import * as store from "../store.js?v=2.0.15";
+import { make, capabilities } from "../engine/exgen.js?v=2.0.15";
+import { makeRng } from "../engine/rng.js?v=2.0.15";
+import { BY_ID } from "../../data/index.js?v=2.0.15";
+import { esc, icon, announce, h } from "../ui/components.js?v=2.0.15";
+import { taskHtml } from "../ui/exercises/_util.js?v=2.0.15";
+import { POOL, ensureCss, prefs, onKeys, deckSeg, weightedOrder, finishXp, showResults, gameHead, stat, deckShort, DECK_IDS } from "./play.js?v=2.0.15";
 
 export const title = "Blitz";
 const SECS = 60;

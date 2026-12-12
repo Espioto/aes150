@@ -8,10 +8,10 @@
 //   sync {ph:"lobby", h, st, m}  host, every 5 s + on presence change     cfg {st, m}  host changed settings / mode
 //   start {game, seed, plan|…, st, r}  host                                lobby {}     host sends everyone back to the lobby
 //   react {k:0-3}  anyone
-import { FLAGS, SUPABASE_URL } from "../config.js?v=2.0.14";
-import { DECKS } from "../../data/index.js?v=2.0.14";
-import * as store from "../store.js?v=2.0.14";
-import { esc, icon, toast, copyText, emptyState, announce } from "../ui/components.js?v=2.0.14";
+import { FLAGS, SUPABASE_URL } from "../config.js?v=2.0.15";
+import { DECKS } from "../../data/index.js?v=2.0.15";
+import * as store from "../store.js?v=2.0.15";
+import { esc, icon, toast, copyText, emptyState, announce } from "../ui/components.js?v=2.0.15";
 
 export const title = "Play with friends";
 export const MODES = {
@@ -125,10 +125,10 @@ export async function render(el, ctx) {
     return done;
   }
   let supa, account, rooms, social;
-  try { [supa, account, rooms, social] = await Promise.all([import("../net/supa.js?v=2.0.14"), import("../net/account.js?v=2.0.14"), import("../net/rooms.js?v=2.0.14"), import("../net/social.js?v=2.0.14")]); }
+  try { [supa, account, rooms, social] = await Promise.all([import("../net/supa.js?v=2.0.15"), import("../net/account.js?v=2.0.15"), import("../net/rooms.js?v=2.0.15"), import("../net/social.js?v=2.0.15")]); }
   catch { root.innerHTML = notice("Can't reach the server right now. Studying works offline."); return done; }
   if (!alive) return done;
-  try { const ib = await import("../ui/inbox-banner.js?v=2.0.14"); ib.start(); } catch {}
+  try { const ib = await import("../ui/inbox-banner.js?v=2.0.15"); ib.start(); } catch {}
 
   let on = true;
   try { on = await supa.enabled("multiplayer"); } catch { on = true; }
@@ -142,7 +142,7 @@ export async function render(el, ctx) {
   if (!me || !me.username) {
     root.innerHTML = emptyState({ icon: "users", title: "Pick a username to play with friends",
       text: "Classmates see your username in the room. No password, no email.", action: `<button class="btn btn-primary" type="button" id="mp-pick">Pick a username</button>` });
-    root.querySelector("#mp-pick").onclick = async () => (await import("../ui/modals.js?v=2.0.14")).openOnboarding();
+    root.querySelector("#mp-pick").onclick = async () => (await import("../ui/modals.js?v=2.0.15")).openOnboarding();
     return done;
   }
 

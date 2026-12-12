@@ -1,9 +1,9 @@
 // #/settings — PLAN §2.2. Owner: F1.
-import { FLAGS, SUPABASE_URL, VERSION } from "../config.js?v=2.0.14";
-import * as store from "../store.js?v=2.0.14";
-import { esc, icon, toast, copyText, downloadText, h } from "../ui/components.js?v=2.0.14";
-import { openModal, openOnboarding, openRecover, showRecoveryCode, loadAccount, accountErrorText, outboxCount, flushOutbox } from "../ui/modals.js?v=2.0.14";
-import { refreshAccount } from "../ui/shell.js?v=2.0.14";
+import { FLAGS, SUPABASE_URL, VERSION } from "../config.js?v=2.0.15";
+import * as store from "../store.js?v=2.0.15";
+import { esc, icon, toast, copyText, downloadText, h } from "../ui/components.js?v=2.0.15";
+import { openModal, openOnboarding, openRecover, showRecoveryCode, loadAccount, accountErrorText, outboxCount, flushOutbox } from "../ui/modals.js?v=2.0.15";
+import { refreshAccount } from "../ui/shell.js?v=2.0.15";
 
 export const title = "Settings";
 

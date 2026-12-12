@@ -8,8 +8,8 @@
 //        Permanent validation errors (bad_kind, empty, bad_input) resolve { ok:false, dropped } so a bad entry can't clog the outbox.
 //   sendOrQueue(payload) → "sent" | "queued"        queue(payload)      flush() → number sent   (same outbox format as F1)
 //   disagreeCounts() → { [itemId]: n }   open "Disagree?" reports per item (cached 10 min; {} when offline)
-import { rpc, available, requireFeature, NetError, ls } from "./supa.js?v=2.0.14";
-import { VERSION } from "../config.js?v=2.0.14";
+import { rpc, available, requireFeature, NetError, ls } from "./supa.js?v=2.0.15";
+import { VERSION } from "../config.js?v=2.0.15";
 
 export const OUTBOX = "aes150.m2.outbox";
 const DC_KEY = "aes150.m2.dcounts";

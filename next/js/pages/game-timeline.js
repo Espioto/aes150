@@ -3,13 +3,13 @@
 // Score = correct neighbors (4 per board, 20 per game). Years are shown after each board.
 // A board never holds two events with the same year. Events come from data/timelines.js when it has content
 // (curated boards first) and from items with a `year` otherwise.
-import { BY_ID } from "../../data/index.js?v=2.0.14";
-import * as store from "../store.js?v=2.0.14";
-import { ansText } from "../engine/exgen.js?v=2.0.14";
-import { makeRng } from "../engine/rng.js?v=2.0.14";
-import { esc, icon, announce, h } from "../ui/components.js?v=2.0.14";
+import { BY_ID } from "../../data/index.js?v=2.0.15";
+import * as store from "../store.js?v=2.0.15";
+import { ansText } from "../engine/exgen.js?v=2.0.15";
+import { makeRng } from "../engine/rng.js?v=2.0.15";
+import { esc, icon, announce, h } from "../ui/components.js?v=2.0.15";
 import { POOL, playable, ensureCss, prefs, onKeys, deckSeg, weightedOrder, weightOf, recordResults, finishXp, showResults,
-  gameHead, stat, norm, deckShort, deckFull, DECK_IDS, fmtTenths } from "./play.js?v=2.0.14";
+  gameHead, stat, norm, deckShort, deckFull, DECK_IDS, fmtTenths } from "./play.js?v=2.0.15";
 
 export const title = "Timeline";
 const BOARDS = 5, PER = 5;
@@ -46,7 +46,7 @@ const ITEM_EVENTS = POOL.map(itemEvent).filter(Boolean);
 let CURATED = [];   // [{ id, title, deck, events:[…] }]
 async function loadCurated() {
   let raw = [];
-  try { const m = await import("../../data/timelines.js?v=2.0.14"); raw = m.default || m.TIMELINES || []; } catch { raw = []; }
+  try { const m = await import("../../data/timelines.js?v=2.0.15"); raw = m.default || m.TIMELINES || []; } catch { raw = []; }
   if (!Array.isArray(raw)) raw = [];
   CURATED = raw.map((tl, n) => {
     const evs = (tl.events || []).map((e, x) => {

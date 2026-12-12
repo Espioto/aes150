@@ -224,3 +224,4 @@
 .offslide { color: var(--warn, #e0b35a); font-size: .85em; font-style: italic; white-space: nowrap; }
 
 .sheet-side { font-weight: 700; color: var(--text-2); margin: var(--s3) 0 var(--s2); }
+.sheet-b.cols4 { column-count: 4; column-gap: .13in; }

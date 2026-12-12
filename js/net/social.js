@@ -8,7 +8,7 @@
 //   remove(username) → "removed"                     reportUser(username, reason) → true
 //   inbox.start(cb) → stop()     cb({ requests:[username], invites:[{ code, mode, from, at }] }) every 30 s while the tab is visible
 //   inbox.peek() → last inbox (sync)
-import { rpc, available, hasSession, requireFeature, NetError, ls } from "./supa.js?v=2.0.14";
+import { rpc, available, hasSession, requireFeature, NetError, ls } from "./supa.js?v=2.0.15";
 
 const lbCache = new Map();
 const norm = m => (m === "xp" ? "xp" : "mastery");
@@ -51,7 +51,7 @@ export async function respond(username, accept) {
 export const remove = username => respond(username, false);
 
 export async function reportUser(username, reason = "") {
-  const fb = await import("./feedback.js?v=2.0.14");
+  const fb = await import("./feedback.js?v=2.0.15");
   await fb.send({ kind: "report_user", message: `Report username "${username}"${reason ? ": " + reason : ""}`, page: location.hash || "" });
   return true;
 }
