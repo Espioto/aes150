@@ -113,7 +113,7 @@ export default [
       { y: 1882, t: "Chinese Exclusion Act", items: ["d13-067"] },
       { y: 1886, t: "Yick Wo v. Hopkins — equal protection for Chinese businesses", items: ["d13-079"] },
       { y: 1898, t: "Wong Kim Ark v. US — birthright citizenship", items: ["d13-080"] },
-      { y: 1907, t: "Gentlemen's Agreement (1907-1908)", items: ["d13-102"] },
+      { y: 1907, t: "Gentlemen's Agreement (1907-1908)", items: ["d13-103"] },
       { y: 1917, t: "Barred Zone Act — literacy test east of the Urals", items: ["d13-157"] },
       { y: 1920, t: "Ladies' Agreement ends picture brides", items: ["d13-104"] },
       { y: 1923, t: "U.S. v. Thind — “scientifically” but not “socially” Caucasian", items: ["d13-162"] },

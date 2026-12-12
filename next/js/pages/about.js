@@ -1,7 +1,7 @@
 // #/about — sources, privacy, disclaimer. Owner: F1.
-import { VERSION, EXAM_LABEL } from "../config.js?v=2.0.16";
-import { ITEMS, DECKS } from "../../data/index.js?v=2.0.16";
-import { esc, icon } from "../ui/components.js?v=2.0.16";
+import { VERSION, EXAM_LABEL } from "../config.js?v=2.0.17";
+import { ITEMS, DECKS } from "../../data/index.js?v=2.0.17";
+import { esc, icon } from "../ui/components.js?v=2.0.17";
 
 export const title = "About";
 

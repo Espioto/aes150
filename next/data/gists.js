@@ -512,7 +512,7 @@ export default {
  "d13-099": "Alien Land Laws were California, Washington and Oregon laws barring people ineligible for citizenship from owning land, aimed at successful Japanese farmers.",
  "d13-100": "Pike Place Market is the Seattle landmark once dominated by Japanese American farmers before WWII, now honored by a memorial artwork there.",
  "d13-101": "Farming and fishing were the industries early Japanese Americans succeeded in, and their success fed the Japanese “Yellow Peril” fear.",
- "d13-102": "The Gentlemen's Agreement (1907-1908) was the deal in which Japan stopped its laborers from emigrating to the US, with a loophole for picture brides, before the 1924 Johnson-Reed Act excluded all Asians.",
+ "d13-102": "The 1924 Johnson-Reed Act is the act that excluded Japanese and Korean laborers (and all Asians) from immigrating to the US; the earlier 1907-08 Gentlemen's Agreement is not the answer.",
  "d13-103": "Picture brides were Japanese women matched to immigrant husbands through exchanged photos, who came through the Gentlemen's Agreement's family loophole from 1908 to 1920.",
  "d13-104": "The Ladies' Agreement was the 1920 deal that ended the immigration of Japanese picture brides.",
  "d13-105": "The Johnson-Reed Act (1924) was the immigration law that excluded all Asians and Pacific Islanders from entering the US.",
