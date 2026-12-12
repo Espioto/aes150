@@ -1,11 +1,12 @@
 /* print.css — loaded with media="print". Paper is white; the screen stays dark. Owner: F1
-   Cheat sheet: two 8.5 × 5.5 in pages (half letter), 0.25 in margins → 8 × 5 in content box per side. */
+   Cheat sheet: ONE half sheet (8.5 × 5.5 in), front and back. Printed as 2 letter pages with the sheet on the top half and a
+   cut line at 5.5 in: print two-sided (flip on long edge), cut along the line → the back lands behind the front. */
 @page { margin: .5in; }
-@page cheat { size: 8.5in 5.5in; margin: .25in; }
+@page cheat { size: 8.5in 11in; margin: .25in; }
 
 html, body { background: #fff !important; color: #000 !important; }
 body { font-size: 10.5pt; }
-.sidebar, .topbar, .tabbar, .banner, .toasts, #modal-root, .skip-link, .noprint, .action-bar, .btn, .filters, .tabs, .seg { display: none !important; }
+.sheet-side, .sidebar, .topbar, .tabbar, .banner, .toasts, #modal-root, .skip-link, .noprint, .action-bar, .btn, .filters, .tabs, .seg { display: none !important; }
 .app { display: block !important; }
 .main { padding: 0 !important; }
 .page { max-width: none !important; }
@@ -21,6 +22,7 @@ body.route-cheat .sheets { display: block !important; }
 body.route-cheat .sheet-wrap { margin: 0 !important; overflow: visible !important; height: auto !important; break-after: page; page-break-after: always; page: cheat; }
 body.route-cheat .sheet-wrap:last-child { break-after: auto; page-break-after: auto; }
 body.route-cheat .sheet-scale { transform: none !important; width: auto !important; height: auto !important; }
+body.route-cheat .sheet-wrap::after { content: "✂ cut here · this half sheet is printed front and back"; display: block; margin-top: .25in; border-top: 1px dashed #888; padding-top: 2px; font-size: 6.5pt; color: #666; text-align: center; }
 body.route-cheat .sheet { page: cheat; width: 8in !important; height: 5in !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; background: #fff !important; color: #000 !important; }
 body.route-cheat .sheet-h { color: #000 !important; border-bottom-color: #000 !important; }
 body.route-cheat .sheet-b h5 { color: #000 !important; }
