@@ -1,14 +1,14 @@
 // Owned by the orchestrator (PLAN §6.2). Merges deck files with generated/freq.js.
-import { DECKS, TOPICS, TIERS } from "./meta.js?v=2.0.17";
-import FREQ from "./generated/freq.js?v=2.0.17";
-import d7 from "./items/d7.js?v=2.0.17"; import d8 from "./items/d8.js?v=2.0.17"; import d9 from "./items/d9.js?v=2.0.17"; import d10 from "./items/d10.js?v=2.0.17";
-import d11 from "./items/d11.js?v=2.0.17"; import d12 from "./items/d12.js?v=2.0.17"; import d13 from "./items/d13.js?v=2.0.17"; import d14 from "./items/d14.js?v=2.0.17";
-import SAMPLE from "./items/_sample.js?v=2.0.17";
-import PARKED from "./items/parked.js?v=2.0.17";
-import GISTS from "./gists.js?v=2.0.17";
-import PICTEXT from "./pictext.js?v=2.0.17";
-import RELEVANCE from "./relevance.js?v=2.0.17";
-import { FLAGS } from "../js/config.js?v=2.0.17";
+import { DECKS, TOPICS, TIERS } from "./meta.js?v=2.0.18";
+import FREQ from "./generated/freq.js?v=2.0.18";
+import d7 from "./items/d7.js?v=2.0.18"; import d8 from "./items/d8.js?v=2.0.18"; import d9 from "./items/d9.js?v=2.0.18"; import d10 from "./items/d10.js?v=2.0.18";
+import d11 from "./items/d11.js?v=2.0.18"; import d12 from "./items/d12.js?v=2.0.18"; import d13 from "./items/d13.js?v=2.0.18"; import d14 from "./items/d14.js?v=2.0.18";
+import SAMPLE from "./items/_sample.js?v=2.0.18";
+import PARKED from "./items/parked.js?v=2.0.18";
+import GISTS from "./gists.js?v=2.0.18";
+import PICTEXT from "./pictext.js?v=2.0.18";
+import RELEVANCE from "./relevance.js?v=2.0.18";
+import { FLAGS } from "../js/config.js?v=2.0.18";
 
 const real = [...d7, ...d8, ...d9, ...d10, ...d11, ...d12, ...d13, ...d14, ...(FLAGS.parked ? PARKED : [])];
 export const PARKED_COUNT = PARKED.length;   // "Not lectured yet" pack: deck "P", off until the professor covers it
