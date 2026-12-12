@@ -1,16 +1,16 @@
 // js/main.js — boot: shell, router, onboarding, version check, outbox retry. Owner: F1 (fixes: FX).
-import { VERSION, FLAGS, SUPABASE_URL } from "./config.js?v=2.0.15";
-import * as store from "./store.js?v=2.0.15";
-import { initShell } from "./ui/shell.js?v=2.0.15";
-import { start } from "./router.js?v=2.0.15";
-import { flushOutbox } from "./ui/modals.js?v=2.0.15";
-import { icon } from "./ui/components.js?v=2.0.15";
-import { maybeShow } from "./pages/onboarding.js?v=2.0.15";
-import { isOutdated } from "./ui/version.js?v=2.0.15";
+import { VERSION, FLAGS, SUPABASE_URL } from "./config.js?v=2.0.16";
+import * as store from "./store.js?v=2.0.16";
+import { initShell } from "./ui/shell.js?v=2.0.16";
+import { start } from "./router.js?v=2.0.16";
+import { flushOutbox } from "./ui/modals.js?v=2.0.16";
+import { icon } from "./ui/components.js?v=2.0.16";
+import { maybeShow } from "./pages/onboarding.js?v=2.0.16";
+import { isOutdated } from "./ui/version.js?v=2.0.16";
 
 initShell();
 start();
-import("./ui/inbox-banner.js?v=2.0.15").then(m => m.start()).catch(() => {});   // game-invite banner (M1)
+import("./ui/inbox-banner.js?v=2.0.16").then(m => m.start()).catch(() => {});   // game-invite banner (M1)
 
 // first visit: onboarding (dismissible; "Skip — just study")
 setTimeout(() => maybeShow(), 350);
@@ -51,7 +51,7 @@ setInterval(checkVersion, 10 * 60e3);
 setTimeout(async () => {
   if (!(FLAGS && FLAGS.social && SUPABASE_URL)) return;
   try {
-    const supa = await import("./net/supa.js?v=2.0.15");
+    const supa = await import("./net/supa.js?v=2.0.16");
     const cfg = await supa.appConfig();
     if (cfg && cfg.min_version && isOutdated(VERSION, cfg.min_version)) showBanner("A newer version is out — reload to keep games and leaderboards working.", cfg.min_version);
   } catch {}

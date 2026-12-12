@@ -8,10 +8,10 @@
 // Exercise = { type, grade:"recog"|"assist"|"recall", itemIds:[…], seed, prompt, data:{ ask, … }, secs }
 // Response shapes: mc/picmc {choice} · tf {value} · match {pairs:{leftKey:rightKey}} · sort {placed:[bucketIdx…]}
 //   order {order:[key…]} · cloze {fills:[text…]} · build {picked:[chipIdx…]} | {tokens:[tokenIdx…]} · typed/pictyped/list/outline {text}
-import { ITEMS } from "../../data/index.js?v=2.0.15";
-import * as J from "./judge.js?v=2.0.15";
-import { makeRng } from "./rng.js?v=2.0.15";
-import { isScorable } from "./scorable.js?v=2.0.15";
+import { ITEMS } from "../../data/index.js?v=2.0.16";
+import * as J from "./judge.js?v=2.0.16";
+import { makeRng } from "./rng.js?v=2.0.16";
+import { isScorable } from "./scorable.js?v=2.0.16";
 
 export const TYPES = ["mc", "tf", "match", "sort", "picmc", "order", "cloze", "build", "typed", "list", "outline", "pictyped"];
 export const GRADE = { mc: "recog", tf: "recog", match: "recog", sort: "recog", picmc: "recog", order: "assist", cloze: "assist", build: "assist", typed: "recall", list: "recall", outline: "recall", pictyped: "recall" };

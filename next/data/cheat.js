@@ -10,7 +10,7 @@ export default {
     ["D7 Slavery", [
       "South's defenses: **Religious** (curse of **Ham**; converts them to Christianity) · **Racial inferiority** (**Craniometry** = skull size) · **Patriarchy** (caring master) · North: what family sells its kids? what values? held by violence; sin to take free will",
       "**Dr. Samuel Cartwright**: **Drapetomania** = running away · **Dysaethesia Aethiopica** = “rascality”",
-      "Punish: selling (split families), beatings (**The paddle** = no scars), ignorance, spying, new names, rape · **Sapphire** = angry Black woman stereotype",
+      "Punish: selling (split families), beatings (**The paddle** = no scars), ignorance, spying, new names, rape · Black women stereotypes: **Mammy** = loyal nurse, **Jezebel** = seductive, **Sapphire** = angry",
       "Resist alone: poison, steal, arson, fake illness · together: escape, revolts, culture/pride",
       "**German Coast Uprising** 1811 = largest revolt, **Charles Deslandes** · **Denmark Vesey** 1822 · **Nat Turner** 1831 · **Harriet Tubman** · **Sojourner Truth** · **Ida B. Wells-Barnett** = anti-lynching · **Margaret Garner** = killed her child (Beloved)",
     ]],
