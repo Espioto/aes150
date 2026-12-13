@@ -26,9 +26,26 @@
 //   reset()   wipes progress, XP, days, bests, data, questioned; keeps settings
 //   on("change" | "xp" | "settings", fn) → unsubscribe()
 //   _setClock(fn) / _reload()  test hooks
-import { LS_KEY, OLD_LS_KEYS } from "./config.js?v=2.0.18";
-import { ITEMS } from "../data/index.js?v=2.0.18";
-import { isScorable } from "./engine/scorable.js?v=2.0.18";
+import { LS_KEY, OLD_LS_KEYS } from "./config.js?v=2.0.19";
+import { ITEMS } from "../data/index.js?v=2.0.19";
+import { isScorable } from "./engine/scorable.js?v=2.0.19";
+import TWINS from "../data/twins.js?v=2.0.19";
+
+/* twins: same fact, different wording → one shared record, kept under the group's first id */
+const TWIN_KEY = {};
+for (const g of TWINS) for (const id of g) TWIN_KEY[id] = g[0];
+export const keyOf = id => TWIN_KEY[id] || id;
+export const isTwinCopy = id => !!TWIN_KEY[id] && TWIN_KEY[id] !== id;
+function mergeTwins(items) {           // older progress saved per twin → keep the most advanced record under the shared key
+  for (const g of TWINS) {
+    const recs = g.map(id => items[id]).filter(Boolean); if (!recs.length) continue;
+    const best = recs.reduce((a, b) => ((b.st || 0) > (a.st || 0) || ((b.st || 0) === (a.st || 0) && (b.last || 0) > (a.last || 0))) ? b : a);
+    const sum = f => recs.reduce((t, r) => t + (r[f] || 0), 0);
+    items[g[0]] = { ...best, ok: sum("ok"), bad: sum("bad"), lapses: sum("lapses") };
+    for (const id of g.slice(1)) delete items[id];
+  }
+  return items;
+}
 
 const MIN = 60e3, HR = 60 * MIN, DAY = 24 * HR;
 export const STAGE_DUE = [0, 3 * MIN, 15 * MIN, 2 * HR, 1 * DAY, 3 * DAY];  // next due after a correct answer at stage n
@@ -72,7 +89,7 @@ function normalize(d) {
   if (!d || typeof d !== "object" || d.v !== 1) return b;
   return {
     v: 1, created: d.created || b.created,
-    items: obj(d.items), xp: num(d.xp), days: obj(d.days), bests: obj(d.bests), data: obj(d.data), q: obj(d.q),
+    items: mergeTwins({ ...obj(d.items) }), xp: num(d.xp), days: obj(d.days), bests: obj(d.bests), data: obj(d.data), q: obj(d.q),
     settings: { ...DEFAULT_SETTINGS, ...obj(d.settings) },
   };
 }
@@ -100,7 +117,7 @@ try {
 
 /* ---------- records ---------- */
 const EMPTY = { st: 0, due: 0, last: 0, ok: 0, bad: 0, lapses: 0, lastType: null };
-export function get(id) { const r = S.items[id]; return r ? { ...EMPTY, ...strip(r) } : { ...EMPTY }; }
+export function get(id) { id = keyOf(id); const r = S.items[id]; return r ? { ...EMPTY, ...strip(r) } : { ...EMPTY }; }
 const strip = r => { const { prev, rc, lg, lw, ...rest } = r; return rest; };
 
 function dayKey(t = now()) {
@@ -139,6 +156,7 @@ function apply(r, { ok, grade, slip }, t) {
 
 export function record(id, o = {}) {
   if (!id) throw new Error("record: missing id");
+  id = keyOf(id);
   const t = now();
   const before = get(id);
   const cur = S.items[id] ? { ...S.items[id] } : { ...EMPTY };
@@ -162,6 +180,7 @@ export function record(id, o = {}) {
 }
 
 export function undoLast(id) {
+  id = keyOf(id);
   const cur = S.items[id];
   if (!cur || !cur.prev) return null;
   const t = now();
@@ -179,7 +198,7 @@ export function undoLast(id) {
   return { before, after };
 }
 
-export function stageOf(id) { return (S.items[id] && S.items[id].st) || 0; }
+export function stageOf(id) { id = keyOf(id); return (S.items[id] && S.items[id].st) || 0; }
 function statusOfRec(r) {
   const st = (r && r.st) || 0;
   if (!st) return "new";
@@ -188,7 +207,7 @@ function statusOfRec(r) {
   if (st === 3) return "almost";
   return "mastered";
 }
-export function status(id) { return statusOfRec(S.items[id]); }
+export function status(id) { return statusOfRec(S.items[keyOf(id)]); }
 export const STATUS_LABEL = { new: "New", learning: "Learning", almost: "Almost", mastered: "Mastered", struggling: "Struggling" };
 
 /* ---------- stats ---------- */
@@ -199,7 +218,7 @@ export function stats(t = now()) {
   let wSum = 0, wGot = 0;
   const dw = {};
   for (const it of ITEMS) {
-    if (!scorable(it)) continue;
+    if (!scorable(it) || isTwinCopy(it.id)) continue;      // a fact asked two ways counts once
     const r = S.items[it.id]; const st = (r && r.st) || 0;
     const d = out.byDeck[it.deck] || (out.byDeck[it.deck] = { mastered: 0, seen: 0, total: 0, ready: 0, pct: 0 });
     const w = TIER_W[it.tier] || 1;

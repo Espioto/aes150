@@ -1,8 +1,8 @@
 // #/item/<id> — one question with answer, sources, exam history, flags, Disagree?. Owner: F1.
-import { ITEMS, BY_ID, TIERS } from "../../data/index.js?v=2.0.18";
-import * as store from "../store.js?v=2.0.18";
-import { esc, icon, isScorable, badgesFor, deckTag, topicName, slideRefs, askedList, flagInfo, wireFlagBadges, emptyState, plural } from "../ui/components.js?v=2.0.18";
-import { openDisagree, disagreeCounts } from "../ui/modals.js?v=2.0.18";
+import { ITEMS, BY_ID, TIERS } from "../../data/index.js?v=2.0.19";
+import * as store from "../store.js?v=2.0.19";
+import { esc, icon, isScorable, badgesFor, deckTag, topicName, slideRefs, askedList, flagInfo, wireFlagBadges, emptyState, plural } from "../ui/components.js?v=2.0.19";
+import { openDisagree, disagreeCounts } from "../ui/modals.js?v=2.0.19";
 
 export const title = "Question";
 

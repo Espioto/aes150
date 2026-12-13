@@ -3,13 +3,13 @@
 // Modes: Which group? · Push, pull or hostility? · Chan's hostilities · Southern defenses · Exclusion: who was hit? ·
 // Essay key points · Mix. Built from data/groups.js (Group Grid), item group/facet, and long-answer key points.
 // Points: 100 per right card + up to 50 for speed. Best per mode.
-import { BY_ID } from "../../data/index.js?v=2.0.18";
-import * as store from "../store.js?v=2.0.18";
-import { ansText } from "../engine/exgen.js?v=2.0.18";
-import { makeRng } from "../engine/rng.js?v=2.0.18";
-import { esc, icon, announce, h } from "../ui/components.js?v=2.0.18";
+import { BY_ID } from "../../data/index.js?v=2.0.19";
+import * as store from "../store.js?v=2.0.19";
+import { ansText } from "../engine/exgen.js?v=2.0.19";
+import { makeRng } from "../engine/rng.js?v=2.0.19";
+import { esc, icon, announce, h } from "../ui/components.js?v=2.0.19";
 import { POOL, playable, ensureCss, prefs, onKeys, choiceSeg, weightedOrder, weightOf, recordResults, finishXp, showResults,
-  gameHead, stat, norm, fmtTenths } from "./play.js?v=2.0.18";
+  gameHead, stat, norm, fmtTenths } from "./play.js?v=2.0.19";
 
 export const title = "Sort It";
 const ROUND = 10;
@@ -46,7 +46,7 @@ const frags = d => splitSemi(d).map(clean).filter(x => x.length >= 6);
 
 let GROUPS = [];
 async function loadGroups() {
-  try { const m = await import("../../data/groups.js?v=2.0.18"); GROUPS = m.GROUPS || (m.default && m.default.GROUPS) || (Array.isArray(m.default) ? m.default : []); } catch { GROUPS = []; }
+  try { const m = await import("../../data/groups.js?v=2.0.19"); GROUPS = m.GROUPS || (m.default && m.default.GROUPS) || (Array.isArray(m.default) ? m.default : []); } catch { GROUPS = []; }
 }
 function cellsOf(g, facet) {
   const v = g.cells && g.cells[facet]; if (!v) return [];

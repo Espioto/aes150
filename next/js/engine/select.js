@@ -4,10 +4,19 @@
 // Every exercise gets: reason "due" | "new" | "refresh" | "repeat" | "retry"; the array gets
 //   meta = { size, refresh, label, fallback, pool, available }   label = "Refresh round — you're caught up" when ≥ 70% refresh.
 // store: anything with get(id) → { st, due, last, ok, bad, lapses, lastType }  (js/store.js); a missing store = everything new.
-import { ITEMS } from "../../data/index.js?v=2.0.18";
-import { makeRng } from "./rng.js?v=2.0.18";
-import * as X from "./exgen.js?v=2.0.18";
-import { isScorable } from "./scorable.js?v=2.0.18";
+import { ITEMS } from "../../data/index.js?v=2.0.19";
+import { makeRng } from "./rng.js?v=2.0.19";
+import * as X from "./exgen.js?v=2.0.19";
+import { isScorable } from "./scorable.js?v=2.0.19";
+import TWINS from "../../data/twins.js?v=2.0.19";
+const TWIN_GROUP = new Map(); TWINS.forEach((g, k) => g.forEach(id => TWIN_GROUP.set(id, k)));
+/** keep one wording per twin group (rotates every 10 minutes so both wordings get used) */
+function oneTwin(pool, now) {
+  const by = new Map(), out = [];
+  for (const i of pool) { const k = TWIN_GROUP.get(i.id); if (k === undefined) out.push(i); else (by.get(k) || by.set(k, []).get(k)).push(i); }
+  for (const [k, list] of by) out.push(list[(Math.floor(now / 6e5) + k) % list.length]);
+  return out;
+}
 /** isScorable(item) → false for noscore / displayOnly / answerless items. Games, multiplayer and mock must filter pools with it. */
 export { isScorable };
 
@@ -30,7 +39,7 @@ export function poolFor({ decks, focus = "smart", store, bank = ITEMS, ids, now 
   else if (focus === "new") pool = deckPool.filter(i => !recOf(store, i.id).st);
   else if (focus === "flagged") pool = deckPool.filter(i => i.conf && i.conf !== "ok");
   const fallback = !pool.length;
-  return { deckPool, pool: fallback ? deckPool : pool, fallback };
+  return { deckPool, pool: oneTwin(fallback ? deckPool : pool, now), fallback };
 }
 
 /** desired level from the stage (§4.3 step 4) */
