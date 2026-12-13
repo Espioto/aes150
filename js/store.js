@@ -26,10 +26,10 @@
 //   reset()   wipes progress, XP, days, bests, data, questioned; keeps settings
 //   on("change" | "xp" | "settings", fn) → unsubscribe()
 //   _setClock(fn) / _reload()  test hooks
-import { LS_KEY, OLD_LS_KEYS } from "./config.js?v=2.0.19";
-import { ITEMS } from "../data/index.js?v=2.0.19";
-import { isScorable } from "./engine/scorable.js?v=2.0.19";
-import TWINS from "../data/twins.js?v=2.0.19";
+import { LS_KEY, OLD_LS_KEYS } from "./config.js?v=2.0.20";
+import { ITEMS } from "../data/index.js?v=2.0.20";
+import { isScorable } from "./engine/scorable.js?v=2.0.20";
+import TWINS from "../data/twins.js?v=2.0.20";
 
 /* twins: same fact, different wording → one shared record, kept under the group's first id */
 const TWIN_KEY = {};
@@ -48,7 +48,7 @@ function mergeTwins(items) {           // older progress saved per twin → keep
 }
 
 const MIN = 60e3, HR = 60 * MIN, DAY = 24 * HR;
-export const STAGE_DUE = [0, 3 * MIN, 15 * MIN, 2 * HR, 1 * DAY, 3 * DAY];  // next due after a correct answer at stage n
+export const STAGE_DUE = [0, 3 * MIN, 15 * MIN, 20 * MIN, 1 * DAY, 3 * DAY];  // next due after a correct answer at stage n (Almost → back in 20 min: exam-week pace)
 export const GAP_TO_4 = 20 * MIN, GAP_TO_5 = 6 * HR;
 export const WRONG_DUE = 2 * MIN, SLIP_DUE = 10 * MIN;
 export const XP_FOR = { recog: 4, assist: 6, recall: 10, slip: 3 };

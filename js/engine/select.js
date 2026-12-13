@@ -4,11 +4,11 @@
 // Every exercise gets: reason "due" | "new" | "refresh" | "repeat" | "retry"; the array gets
 //   meta = { size, refresh, label, fallback, pool, available }   label = "Refresh round — you're caught up" when ≥ 70% refresh.
 // store: anything with get(id) → { st, due, last, ok, bad, lapses, lastType }  (js/store.js); a missing store = everything new.
-import { ITEMS } from "../../data/index.js?v=2.0.19";
-import { makeRng } from "./rng.js?v=2.0.19";
-import * as X from "./exgen.js?v=2.0.19";
-import { isScorable } from "./scorable.js?v=2.0.19";
-import TWINS from "../../data/twins.js?v=2.0.19";
+import { ITEMS } from "../../data/index.js?v=2.0.20";
+import { makeRng } from "./rng.js?v=2.0.20";
+import * as X from "./exgen.js?v=2.0.20";
+import { isScorable } from "./scorable.js?v=2.0.20";
+import TWINS from "../../data/twins.js?v=2.0.20";
 const TWIN_GROUP = new Map(); TWINS.forEach((g, k) => g.forEach(id => TWIN_GROUP.set(id, k)));
 /** keep one wording per twin group (rotates every 10 minutes so both wordings get used) */
 function oneTwin(pool, now) {
@@ -43,7 +43,9 @@ export function poolFor({ decks, focus = "smart", store, bank = ITEMS, ids, now 
 }
 
 /** desired level from the stage (§4.3 step 4) */
-function baseLevel(st) { return st <= 0 ? 0 : st === 1 ? 1 : 2; }
+// New items start TYPED ("test out"): right first time → Almost (stage 3), one more typed answer ≥ 20 min later → Mastered.
+// A miss drops to stage 1, which brings the checkbox/partial step, then typing again. "Lighter" keeps the old easy start.
+function baseLevel(st, mix) { return st <= 0 ? (mix === "lighter" ? 0 : 2) : st === 1 ? 1 : 2; }
 
 export function buildRound(opts = {}) {
   const size = Math.max(1, opts.size || 10);
@@ -115,10 +117,10 @@ export function buildRound(opts = {}) {
   const companionsPool = deckPool.slice().sort((a, b) => (recs.get(a.id) || recOf(store, a.id)).st - (recs.get(b.id) || recOf(store, b.id)).st);
   for (const p of order) {
     const it = p.item, st = R(it).st || 0;
-    let lvl = baseLevel(st);
+    let lvl = baseLevel(st, mix);
     if (p.reason === "repeat") lvl = Math.min(2, lvl + 1);
     if (mix === "typing" && rng.chance(1 / 3)) lvl = Math.min(2, lvl + 1);
-    if (mix === "lighter" && rng.chance(1 / 3) && st < 3) lvl = Math.max(0, lvl - 1);
+    if (mix === "lighter" && rng.chance(1 / 3) && st === 1 && lvl > 1) lvl = 1;   // never easier than a step that can still raise the stage
     const caps = typesFor.get(it.id) || X.capabilities(it, capOpts); typesFor.set(it.id, caps);
     const prevTypes = steps.filter(s => s.itemIds[0] === it.id).map(s => s.type);
     const ex = chooseAndMake(it, caps, lvl, { rng, used, count, avoid: prevTypes, bank, pool: deckPool, companions: companionsPool, mix });
@@ -144,7 +146,9 @@ export function buildRound(opts = {}) {
   //         stage-3 items (one recall away from Mastered) always keep their recall step.
   if (mix === "balanced") {
     const cap = Math.ceil(steps.length * 0.5);
-    const order = steps.map((s, i) => ({ s, i })).filter(x => isRecall(x.s.type) && stOf(x.s) !== 3)
+    // only reviews of Mastered items give up their typing: for anything below Mastered a tapped answer can't raise the stage,
+    // so swapping it out just brings the same question back in a few minutes with no progress
+    const order = steps.map((s, i) => ({ s, i })).filter(x => isRecall(x.s.type) && stOf(x.s) >= 4)
       .sort((a, b) => (stOf(b.s) >= 4) - (stOf(a.s) >= 4) || stOf(b.s) - stOf(a.s));
     for (const { i } of order) {
       if (steps.filter(s => isRecall(s.type)).length <= cap) break;
@@ -159,14 +163,14 @@ export function buildRound(opts = {}) {
       const it = itemOfStep(s); if (!it) continue;
       const cur = X.levelOf(s.type, it), st = stOf(s);
       const have = new Set(steps.map(x => x.type));
-      convert(i, t => !have.has(t) && Math.abs(X.levelOf(t, it) - cur) <= pass + 1 && !(pass < 2 && isRecall(s.type) && !isRecall(t) && st === 3));
+      convert(i, t => !have.has(t) && Math.abs(X.levelOf(t, it) - cur) <= pass + 1 && !(isRecall(s.type) && !isRecall(t) && st < 4));
     }
   }
   // ---- 5. no type three times in a row: convert surplus steps of a dominant type, then arrange
   for (let guard = 0; guard < steps.length; guard++) {
     const c = counts(); const [top, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [];
     if (!top || n <= 2 * (steps.length - n + 1)) break;
-    const cands = steps.map((s, i) => ({ s, i })).filter(x => x.s.type === top).sort((a, b) => (stOf(a.s) === 3) - (stOf(b.s) === 3) || stOf(a.s) - stOf(b.s));
+    const cands = steps.map((s, i) => ({ s, i })).filter(x => x.s.type === top && !(isRecall(top) && stOf(x.s) < 4)).sort((a, b) => ([0, 3].includes(stOf(a.s))) - ([0, 3].includes(stOf(b.s))) || stOf(b.s) - stOf(a.s));
     if (!cands.some(({ i }) => convert(i, () => true, (t, it) => Math.abs(X.levelOf(t, it) - X.levelOf(top, it))))) break;
   }
   const arranged = arrange(steps);
